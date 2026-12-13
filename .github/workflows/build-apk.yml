@@ -22,6 +22,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
 
       - name: Install & sync
         run: |
@@ -32,7 +33,11 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease bundleRelease --no-daemon
+          for i in 1 2 3; do
+            ./gradlew assembleRelease bundleRelease --no-daemon --no-parallel && break
+            echo "Build gagal (percobaan $i/3), tunggu 10 detik lalu coba lagi..."
+            sleep 10
+          done
 
       - name: Sign (pakai keystore milik Anda dari Secrets, jika ada)
         env:
