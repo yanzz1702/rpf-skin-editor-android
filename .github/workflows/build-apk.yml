@@ -38,43 +38,25 @@ jobs:
             echo "Build gagal (percobaan $i/3), tunggu 10 detik lalu coba lagi..."
             sleep 10
           done
-          echo "--- Hasil di outputs ---"
-          find app/build/outputs -type f || true
 
-      - name: Package & Sign APK
-        env:
-          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
-          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      - name: Collect Build Outputs
         run: |
           mkdir -p out
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          REL_APK=$(find android/app/build/outputs/apk/release -name "*.apk" 2>/dev/null | head -1)
-          DBG_APK=$(find android/app/build/outputs/apk/debug -name "*.apk" 2>/dev/null | head -1)
-          AAB=$(find android/app/build/outputs/bundle/release -name "*.aab" 2>/dev/null | head -1)
+          echo "--- Mencari file APK dan AAB ---"
+          find . -path "*/build/outputs/*" \( -name "*.apk" -o -name "*.aab" \) -print
 
-          if [ -n "$REL_APK" ]; then
-            echo "Memakai APK release: $REL_APK"
-            if [ -n "$KS_B64" ]; then
-              echo "$KS_B64" | base64 -d > release.jks
-            else
-              keytool -genkeypair -keystore release.jks -storepass android -keypass android -alias debugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=RPFSkinEditor"
-              KS_PASS=android; KEY_ALIAS=debugkey
-            fi
-            $BT/zipalign -p -f 4 "$REL_APK" out/aligned.apk
-            $BT/apksigner sign --ks release.jks --ks-pass pass:$KS_PASS --ks-key-alias $KEY_ALIAS --key-pass pass:$KS_PASS --out out/RPFSkinEditor.apk out/aligned.apk
-            $BT/apksigner verify out/RPFSkinEditor.apk
-            rm -f out/aligned.apk
-          elif [ -n "$DBG_APK" ]; then
-            echo "APK release tidak ada -> memakai APK debug siap instal: $DBG_APK"
-            cp "$DBG_APK" out/RPFSkinEditor.apk
-          else
-            echo "ERROR: Tidak ada file .apk yang dihasilkan sama sekali!"
+          FOUND=0
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            base=$(basename "$f")
+            cp "$f" "out/$base"
+            FOUND=1
+          done < <(find . -path "*/build/outputs/*" \( -name "*.apk" -o -name "*.aab" \) 2>/dev/null)
+
+          if [ "$FOUND" -eq 0 ]; then
+            echo "Tidak ada file .apk atau .aab di build/outputs. Daftar semua file hasil build:"
+            find . -path "*/build/*" -type f | head -n 50
             exit 1
-          fi
-
-          if [ -n "$AAB" ]; then
-            cp "$AAB" out/RPFSkinEditor.aab
           fi
 
       - uses: actions/upload-artifact@v4
