@@ -29,38 +29,51 @@ jobs:
           npm install
           npx cap sync android
 
-      - name: Build APK + AAB (release)
+      - name: Build APK + AAB
         working-directory: android
         run: |
           chmod +x gradlew
           for i in 1 2 3; do
-            ./gradlew assembleRelease bundleRelease --no-daemon --no-parallel && break
+            ./gradlew assembleRelease bundleRelease assembleDebug --no-daemon --no-parallel && break
             echo "Build gagal (percobaan $i/3), tunggu 10 detik lalu coba lagi..."
             sleep 10
           done
+          echo "--- Hasil di outputs ---"
+          find app/build/outputs -type f || true
 
-      - name: Sign (pakai keystore milik Anda dari Secrets, jika ada)
+      - name: Package & Sign APK
         env:
           KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           mkdir -p out
-          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > release.jks
+          REL_APK=$(find android/app/build/outputs/apk/release -name "*.apk" 2>/dev/null | head -1)
+          DBG_APK=$(find android/app/build/outputs/apk/debug -name "*.apk" 2>/dev/null | head -1)
+          AAB=$(find android/app/build/outputs/bundle/release -name "*.aab" 2>/dev/null | head -1)
+
+          if [ -n "$REL_APK" ]; then
+            echo "Memakai APK release: $REL_APK"
+            if [ -n "$KS_B64" ]; then
+              echo "$KS_B64" | base64 -d > release.jks
+            else
+              keytool -genkeypair -keystore release.jks -storepass android -keypass android -alias debugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=RPFSkinEditor"
+              KS_PASS=android; KEY_ALIAS=debugkey
+            fi
+            $BT/zipalign -p -f 4 "$REL_APK" out/aligned.apk
+            $BT/apksigner sign --ks release.jks --ks-pass pass:$KS_PASS --ks-key-alias $KEY_ALIAS --key-pass pass:$KS_PASS --out out/RPFSkinEditor.apk out/aligned.apk
+            $BT/apksigner verify out/RPFSkinEditor.apk
+            rm -f out/aligned.apk
+          elif [ -n "$DBG_APK" ]; then
+            echo "APK release tidak ada -> memakai APK debug siap instal: $DBG_APK"
+            cp "$DBG_APK" out/RPFSkinEditor.apk
           else
-            echo "Secrets keystore tidak ada -> memakai kunci debug (untuk uji coba, BUKAN untuk Play Store)"
-            keytool -genkeypair -keystore release.jks -storepass android -keypass android -alias debugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=RPFSkinEditor"
-            KS_PASS=android; KEY_ALIAS=debugkey
+            echo "ERROR: Tidak ada file .apk yang dihasilkan sama sekali!"
+            exit 1
           fi
-          $BT/zipalign -p -f 4 "$APK" out/aligned.apk
-          $BT/apksigner sign --ks release.jks --ks-pass pass:$KS_PASS --ks-key-alias $KEY_ALIAS --key-pass pass:$KS_PASS --out out/RPFSkinEditor.apk out/aligned.apk
-          $BT/apksigner verify out/RPFSkinEditor.apk
-          if [ -n "$KS_B64" ]; then
-            AAB=$(ls android/app/build/outputs/bundle/release/*.aab | head -1)
-            jarsigner -keystore release.jks -storepass $KS_PASS -keypass $KS_PASS "$AAB" $KEY_ALIAS
+
+          if [ -n "$AAB" ]; then
             cp "$AAB" out/RPFSkinEditor.aab
           fi
 
