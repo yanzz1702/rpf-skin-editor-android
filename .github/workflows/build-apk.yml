@@ -33,7 +33,11 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon --no-parallel --stacktrace
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee gradle.log || {
+            echo "=== RINGKASAN ERROR ==="
+            grep -E "What went wrong:|Caused by:|Execution failed for task|Could not|Failed to" gradle.log | head -n 30 || true
+            exit 1
+          }
 
       - name: Collect Build Outputs
         run: |
