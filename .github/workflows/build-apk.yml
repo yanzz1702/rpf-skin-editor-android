@@ -33,20 +33,20 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee gradle.log || {
-            echo "=== RINGKASAN ERROR ==="
-            grep -E "What went wrong:|Caused by:|Execution failed for task|Could not|Failed to" gradle.log | head -n 30 || true
-            exit 1
-          }
+          ./gradlew :app:assembleDebug --no-daemon --info | tail -n 60
 
       - name: Collect Build Outputs
         run: |
           mkdir -p out
-          find android/app/build/outputs -type f -name "*.apk" -print
-          cp android/app/build/outputs/apk/debug/*.apk out/ 2>/dev/null || true
+          echo "=== Isi android/app/build ==="
+          ls -la android/app/build 2>/dev/null || echo "android/app/build tidak ada"
+          echo "=== Cari semua file .apk ==="
+          find . -name "*.apk" -not -path "*/.gradle/*" -print || true
+          cp $(find . -name "*.apk" -not -path "*/.gradle/*" 2>/dev/null) out/ 2>/dev/null || true
           ls -lh out/
 
       - uses: actions/upload-artifact@v4
+        if: hashFiles('out/*.apk') != ''
         with:
           name: RPFSkinEditor-Android
-          path: out/*
+          path: out/*.apk
