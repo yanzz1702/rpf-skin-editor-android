@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d14">
+<meta name="description" content="RPFSkinEditor — editor arsip RPF7 modern. Credit by: Riandi Kurniawan">
+<title>RPFSkinEditor</title>
+<style>
+:root{
+  --bg:#0b0d14;--bg2:#10131d;--card:#151926;--card2:#1b2031;--line:rgba(255,255,255,.07);
+  --tx:#eef0f8;--tx2:#a4abc2;--tx3:#6f7794;
+  --ac:#7c5cff;--ac2:#22d3ee;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;
+  --grad:linear-gradient(135deg,#7c5cff 0%,#22d3ee 100%);
+  --shadow:0 10px 40px rgba(0,0,0,.45);
+  --r:20px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f3f5fb;--bg2:#e9edf7;--card:#ffffff;--card2:#f3f5fc;--line:rgba(20,25,60,.09);
+  --tx:#141a33;--tx2:#4b5578;--tx3:#8089a8;--shadow:0 10px 36px rgba(40,50,110,.16);color-scheme:light;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){--bg:#f3f5fb;--bg2:#e9edf7;--card:#ffffff;--card2:#f3f5fc;--line:rgba(20,25,60,.09);--tx:#141a33;--tx2:#4b5578;--tx3:#8089a8;--shadow:0 10px 36px rgba(40,50,110,.16);color-scheme:light}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.4;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(520px 340px at 85% -5%,rgba(124,92,255,.22),transparent 70%),radial-gradient(480px 320px at -5% 12%,rgba(34,211,238,.14),transparent 70%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{position:relative;z-index:1;max-width:760px;margin:0 auto;min-height:100%;padding:calc(var(--safe-t) + 0px) 14px calc(110px + var(--safe-b))}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;margin:0 -14px;padding:calc(var(--safe-t) + 12px) 14px 10px;display:flex;align-items:center;gap:12px;
+  background:var(--bg);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.logo{width:42px;height:42px;border-radius:14px;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px;letter-spacing:-.5px;box-shadow:0 6px 22px rgba(124,92,255,.45)}
+.ttl{flex:1;min-width:0}
+.ttl h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.3px}
+.ttl small{display:block;color:var(--tx3);font-size:12px;margin-top:1px}
+.ttl small b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.ibtn{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--tx2);transition:.15s}
+.ibtn:active{transform:scale(.94)}
+
+/* hero */
+.hero{margin-top:22px;padding:30px 22px;border-radius:28px;text-align:center;background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;right:-80px;top:-90px;background:var(--grad);opacity:.18;filter:blur(40px)}
+.hero .big{width:84px;height:84px;margin:4px auto 18px;border-radius:26px;background:var(--grad);display:grid;place-items:center;color:#fff;box-shadow:0 14px 40px rgba(124,92,255,.5)}
+.hero .big svg{width:40px;height:40px}
+.hero h2{margin:0 0 8px;font-size:22px;letter-spacing:-.4px}
+.hero p{margin:0 auto 22px;max-width:420px;color:var(--tx2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:15px;font-weight:700;background:var(--grad);color:#fff;box-shadow:0 8px 26px rgba(124,92,255,.4);transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card2);color:var(--tx);box-shadow:none;border:1px solid var(--line)}
+.btn.danger{background:linear-gradient(135deg,#f87171,#fb923c);box-shadow:0 8px 26px rgba(248,113,113,.35)}
+.btn.sm{padding:9px 14px;border-radius:12px;font-size:13px}
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.feat div{padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--tx2);text-align:left}
+.feat b{display:block;color:var(--tx);margin-bottom:3px;font-size:14px}
+.drop{outline:2px dashed var(--ac);outline-offset:-8px}
+
+/* archive card */
+.arc{margin-top:14px;padding:16px;border-radius:22px;background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);box-shadow:var(--shadow)}
+.arc .row1{display:flex;align-items:center;gap:12px}
+.arc .ico{width:46px;height:46px;border-radius:15px;background:var(--grad);display:grid;place-items:center;color:#fff}
+.arc .nm{font-weight:800;font-size:16px;word-break:break-all}
+.arc .sub{color:var(--tx3);font-size:12.5px;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--card2);border:1px solid var(--line);color:var(--tx2)}
+.chip.ac{background:rgba(124,92,255,.16);color:#a999ff;border-color:rgba(124,92,255,.3)}
+.chip.ok{background:rgba(52,211,153,.14);color:var(--ok);border-color:rgba(52,211,153,.3)}
+.chip.warn{background:rgba(251,191,36,.14);color:var(--warn);border-color:rgba(251,191,36,.3)}
+.chip.bad{background:rgba(248,113,113,.14);color:var(--bad);border-color:rgba(248,113,113,.3)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:11px 14px;border-radius:15px;background:var(--bg2);border:1px solid var(--line)}
+.sw span{font-size:13.5px;font-weight:600}.sw small{display:block;color:var(--tx3);font-weight:400;font-size:12px}
+.tg{width:48px;height:28px;border-radius:99px;background:var(--card2);border:1px solid var(--line);position:relative;transition:.2s;flex:none}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--tx3);transition:.2s}
+.tg.on{background:var(--grad);border-color:transparent}.tg.on::after{left:23px;background:#fff}
+
+/* nav */
+.crumbs{display:flex;align-items:center;gap:4px;overflow-x:auto;margin:14px -14px 0;padding:2px 14px 6px;scrollbar-width:none}
+.crumbs::-webkit-scrollbar{display:none}
+.crumb{flex:none;padding:7px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--tx2);white-space:nowrap}
+.crumb.cur{background:rgba(124,92,255,.18);color:#b3a5ff;border-color:rgba(124,92,255,.35)}
+.crumbs .sep{color:var(--tx3);flex:none}
+.search{display:flex;align-items:center;gap:10px;margin-top:8px;padding:0 14px;height:46px;border-radius:15px;background:var(--card);border:1px solid var(--line);color:var(--tx3)}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;height:100%;color:var(--tx)}
+.search input::placeholder{color:var(--tx3)}
+.hint{margin:10px 4px 6px;color:var(--tx3);font-size:12.5px}
+
+/* list */
+.list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.it{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%;transition:.12s;user-select:none;-webkit-user-select:none}
+.it:active{transform:scale(.985);background:var(--card2)}
+.it .tile{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff}
+.it .tile svg{width:22px;height:22px}
+.it .mid{flex:1;min-width:0}
+.it .n{font-weight:700;font-size:14.5px;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it .m{font-size:12px;color:var(--tx3);margin-top:2px}
+.it .bd{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.bdg{font-size:10.5px;font-weight:800;letter-spacing:.3px;padding:2px 7px;border-radius:7px}
+.bdg.new{background:rgba(52,211,153,.16);color:var(--ok)}.bdg.mod{background:rgba(251,191,36,.16);color:var(--warn)}
+.bdg.del{background:rgba(248,113,113,.16);color:var(--bad)}.bdg.enc{background:rgba(124,92,255,.18);color:#a999ff}
+.it.del{opacity:.55}.it.del .n{text-decoration:line-through}
+.more{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--tx3);flex:none}
+.more:active{background:var(--card2)}
+.t-dir{background:linear-gradient(135deg,#fbbf24,#f59e0b)}.t-ydd{background:linear-gradient(135deg,#8b5cf6,#6366f1)}
+.t-ytd{background:linear-gradient(135deg,#ec4899,#f43f5e)}.t-yft{background:linear-gradient(135deg,#14b8a6,#06b6d4)}
+.t-xml{background:linear-gradient(135deg,#22d3ee,#3b82f6)}.t-rpf{background:linear-gradient(135deg,#fb923c,#ef4444)}
+.t-res{background:linear-gradient(135deg,#a78bfa,#7c5cff)}.t-bin{background:linear-gradient(135deg,#64748b,#475569)}
+.empty{padding:34px 16px;text-align:center;color:var(--tx3)}
+.empty b{display:block;color:var(--tx2);margin-bottom:4px}
+.morebtn{margin:12px auto 0;display:block}
+
+/* dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding:0 12px calc(12px + var(--safe-b));pointer-events:none}
+.dock .bar{pointer-events:auto;display:flex;gap:6px;padding:7px;border-radius:24px;background:var(--card);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:var(--shadow);width:100%;max-width:560px}
+.dk{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border-radius:17px;font-size:11px;font-weight:700;color:var(--tx2);position:relative;transition:.15s}
+.dk:active{transform:scale(.95)}
+.dk.pri{background:var(--grad);color:#fff;box-shadow:0 6px 20px rgba(124,92,255,.45)}
+.dk[disabled]{opacity:.4;pointer-events:none}
+.dk .cnt{position:absolute;top:3px;right:calc(50% - 26px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#fff;color:#5b3fe0;font-size:11px;font-weight:800;display:grid;place-items:center}
+
+/* sheet / dialog */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(4,6,14,.6);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;animation:fd .18s}
+.ov.mid{align-items:center;padding:20px}
+@keyframes fd{from{opacity:0}to{opacity:1}}@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:10px 16px calc(18px + var(--safe-b));max-height:86vh;overflow:auto;animation:up .22s cubic-bezier(.2,.8,.2,1)}
+.sheet .gr{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sheet h3{margin:4px 2px 2px;font-size:17px;word-break:break-all}
+.sheet .sb{margin:0 2px 12px;color:var(--tx3);font-size:12.5px}
+.act{display:flex;align-items:center;gap:14px;width:100%;padding:13px 12px;border-radius:15px;text-align:left;font-weight:600}
+.act:active{background:var(--card2)}.act .ai{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--card2);color:var(--ac2)}
+.act.danger .ai{color:var(--bad)}.act.danger{color:var(--bad)}
+.dlg{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:var(--shadow);animation:up .2s;max-height:88vh;overflow:auto}
+.dlg h3{margin:0 0 10px;font-size:18px}
+.dlg .body{color:var(--tx2);font-size:14px;white-space:pre-wrap;word-break:break-word}
+.dlg .body .lst{margin-top:10px;padding:10px 12px;border-radius:13px;background:var(--bg2);border:1px solid var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;color:var(--tx2);max-height:200px;overflow:auto}
+.dlg .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;justify-content:flex-end}
+.fld{width:100%;margin-top:12px;padding:12px 14px;border-radius:13px;background:var(--bg2);border:1px solid var(--line);outline:0;color:var(--tx);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
+.fld:focus{border-color:var(--ac)}
+
+/* toast / banner / progress */
+.toast{position:fixed;left:50%;bottom:calc(98px + var(--safe-b));transform:translateX(-50%);z-index:80;max-width:min(92vw,520px);padding:12px 16px;border-radius:15px;background:#1d2338;color:#eef0f8;border:1px solid rgba(255,255,255,.1);box-shadow:var(--shadow);font-size:13.5px;animation:up .2s}
+.toast.err{background:#3a1820;border-color:rgba(248,113,113,.5)}.toast.ok{background:#12301f;border-color:rgba(52,211,153,.5)}
+.banner{margin-top:12px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);font-size:13px}
+.banner b{display:block}.banner .btn{margin-left:auto}
+.prog{position:fixed;inset:0;z-index:90;background:rgba(4,6,14,.72);backdrop-filter:blur(4px);display:grid;place-items:center;padding:24px}
+.prog .box{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px 28px;text-align:center;max-width:320px;box-shadow:var(--shadow)}
+.spin{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--ac);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* xml editor */
+.xed{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--safe-t)}
+.xed .hd{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.xed .hd .tt{flex:1;min-width:0}.xed .hd .tt b{display:block;font-size:14.5px;word-break:break-all}.xed .hd .tt small{color:var(--tx3);font-size:11.5px;word-break:break-all}
+.xed .tb{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;scrollbar-width:none}.xed .tb::-webkit-scrollbar{display:none}
+.xed .sr{display:flex;gap:8px;padding:0 12px 10px}
+.xed .sr .search{margin:0;flex:1;height:42px}
+.xed textarea{flex:1;margin:0 12px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);outline:0;resize:none;color:var(--tx);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.6;white-space:pre;overflow:auto;tab-size:2}
+.xed textarea:focus{border-color:var(--ac)}
+.xed .st{padding:10px 14px calc(10px + var(--safe-b));font-size:12px;color:var(--tx3);display:flex;gap:10px;flex-wrap:wrap}
+.xed .st .ok{color:var(--ok)}.xed .st .bad{color:var(--bad)}
+
+.foot{margin:26px 0 6px;text-align:center;color:var(--tx3);font-size:12px}
+.foot b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (min-width:700px){.feat{grid-template-columns:repeat(4,1fr)}}
+
+</style>
+<script>
+/* Android bridge: simpan file (blob download) lewat Filesystem + Share. Tidak mengubah isi aplikasi. */
+(function(){
+  var cap=window.Capacitor; if(!cap||!cap.isNativePlatform||!cap.isNativePlatform())return;
+  var P=cap.Plugins||{}, orig=HTMLAnchorElement.prototype.click;
+  function b64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1]||'')};r.onerror=function(){rej(r.error)};r.readAsDataURL(blob)})}
+  async function nativeSave(a){
+    var name=(a.getAttribute('download')||'file.bin').replace(/[\\/:*?"<>|]/g,'_');
+    var blob=await (await fetch(a.href)).blob(), CH=3*1024*1024, FS=P.Filesystem;
+    try{await FS.deleteFile({path:name,directory:'CACHE'})}catch(e){}
+    for(var o=0,first=true;o<blob.size||first;o+=CH,first=false){
+      var d=await b64(blob.slice(o,o+CH));
+      if(first)await FS.writeFile({path:name,directory:'CACHE',data:d}); else await FS.appendFile({path:name,directory:'CACHE',data:d});
+    }
+    var u=await FS.getUri({path:name,directory:'CACHE'});
+    await P.Share.share({title:name,dialogTitle:'Simpan / bagikan '+name,url:u.uri});
+  }
+  HTMLAnchorElement.prototype.click=function(){
+    if(this.hasAttribute('download')&&/^blob:/.test(this.href)&&P.Filesystem&&P.Share){
+      var a=this; nativeSave(a).catch(function(e){try{alert('Gagal menyimpan file: '+(e&&e.message||e))}catch(_){}}); return;
+    }
+    return orig.apply(this,arguments);
+  };
+})();
+</script>
+</head>
+<body>
+<div id="app"></div>
+<noscript>RPFSkinEditor membutuhkan JavaScript.</noscript>
+<script>
+/* ===== RPFSkinEditor core engine — Credit by: Riandi Kurniawan ===== */
+const RPFCore = (() => {
+  'use strict';
+  const BLOCK = 512;
+  const MAGIC = 0x52504637;
+  const DIR_IDENT = 0x7FFFFF00;
+  const ENC_OPEN = 0x4E45504F;
+  const MAX_U24 = 0xFFFFFF;
+  const MAX_BLOCK = 0x7FFFFF;
+  const RESOURCE_EXT = ['ydd','ytd','yft','ydr','yld','ypt','ybn','ycd','yed','yfd','ynv','ynd','ywr','yvr','ypdb'];
+  const te = new TextEncoder();
+  const ZERO = new Uint8Array(BLOCK);
+
+  const extOf = n => { const i = n.lastIndexOf('.'); return i < 0 ? '' : n.slice(i + 1).toLowerCase(); };
+  const isResourceName = n => RESOURCE_EXT.includes(extOf(n));
+  const isXmlName = n => ['xml','meta','ymt'].includes(extOf(n));
+  const align512 = n => Math.ceil(n / BLOCK) * BLOCK;
+
+  async function readBytes(blob, off, len) {
+    if (off < 0 || off + len > blob.size) throw new Error('File terpotong saat membaca metadata.');
+    return new Uint8Array(await blob.slice(off, off + len).arrayBuffer());
+  }
+  const u24 = (dv, p) => dv.getUint8(p) | (dv.getUint8(p + 1) << 8) | (dv.getUint8(p + 2) << 16);
+
+  /* ---------- parse ---------- */
+  async function parse(blob) {
+    const size = blob.size;
+    if (size < 16) throw new Error('File terlalu kecil untuk header RPF.');
+    const hb = await readBytes(blob, 0, 16);
+    const h = new DataView(hb.buffer);
+    if (h.getUint32(0, true) !== MAGIC) throw new Error('Format belum didukung. Parser tahap ini hanya mendukung RPF7 (GTA V Legacy).');
+    const count = h.getUint32(4, true);
+    const nameField = h.getUint32(8, true);
+    const namesLen = nameField & 0x0FFFFFFF;
+    const enc = h.getUint32(12, true);
+    if (!(count >= 1 && count < 500001)) throw new Error('Jumlah entry tidak wajar: ' + count);
+    if (namesLen > 67108864) throw new Error('Tabel nama terlalu besar untuk batas aman prototipe.');
+    if (enc !== 0 && enc !== ENC_OPEN) throw new Error('File RPF ini terenkripsi (AES/NG) dan belum dapat dibuka.');
+    const tocEnd = 16 + count * 16;
+    if (tocEnd + namesLen > size) throw new Error('Tabel arsip terpotong atau offset tidak valid.');
+    const tocBytes = await readBytes(blob, 16, count * 16);
+    const names = await readBytes(blob, tocEnd, namesLen);
+    const dv = new DataView(tocBytes.buffer);
+    const readName = (off, root) => {
+      if (root && off === 0) return '';
+      if (off >= names.length) throw new Error('Offset nama tidak valid.');
+      let e = off; while (e < names.length && names[e] !== 0) e++;
+      return new TextDecoder().decode(names.subarray(off, e));
+    };
+    const entries = [];
+    for (let i = 0; i < count; i++) {
+      const p = i * 16;
+      const y = dv.getUint32(p, true), x = dv.getUint32(p + 4, true);
+      if (x === DIR_IDENT) {
+        entries.push({ index: i, kind: 'dir', name: readName(y, i === 0), path: '', firstChild: dv.getUint32(p + 8, true), childCount: dv.getUint32(p + 12, true), encrypted: false, dataOffset: 0, storedSize: 0, uncompressedSize: 0, sizeField: 0, sys: 0, gfx: 0, encRaw: 0 });
+      } else if ((x & 0x80000000) === 0) {
+        const nameOff = dv.getUint16(p, true), sizeField = u24(dv, p + 2), blk = u24(dv, p + 5) & MAX_BLOCK;
+        const uSize = dv.getUint32(p + 8, true), encRaw = dv.getUint32(p + 12, true);
+        const off = blk * BLOCK, stored = sizeField === 0 ? uSize : sizeField;
+        if (off > size || off + stored > size) throw new Error('Data entry ' + i + ' berada di luar ukuran arsip.');
+        entries.push({ index: i, kind: 'bin', name: readName(nameOff, false), path: '', firstChild: 0, childCount: 0, encrypted: encRaw !== 0, dataOffset: off, storedSize: stored, uncompressedSize: uSize, sizeField, sys: 0, gfx: 0, encRaw });
+      } else {
+        const nameOff = dv.getUint16(p, true), sizeField = u24(dv, p + 2), blk = u24(dv, p + 5) & MAX_BLOCK;
+        const sys = dv.getUint32(p + 8, true), gfx = dv.getUint32(p + 12, true);
+        const off = blk * BLOCK;
+        if (off > size) throw new Error('Offset resource entry ' + i + ' di luar arsip.');
+        let total = sizeField;
+        if (sizeField === MAX_U24) {
+          const hh = await readBytes(blob, off, 16);
+          total = (hh[7] | (hh[14] << 8) | (hh[5] << 16)) + hh[2] * 16777216;
+          if (total < MAX_U24) throw new Error('Ukuran tersamar resource entry ' + i + ' tidak valid.');
+        }
+        if (total < 16 || off + total > size) throw new Error('Ukuran/data resource entry ' + i + ' tidak valid atau terpotong.');
+        const encrypted = (sys >>> 28) === 9 || (gfx >>> 28) === 9;
+        entries.push({ index: i, kind: 'res', name: readName(nameOff, false), path: '', firstChild: 0, childCount: 0, encrypted, dataOffset: off, storedSize: total, uncompressedSize: 0, sizeField, sys, gfx, encRaw: 0 });
+      }
+    }
+    if (entries[0].kind !== 'dir') throw new Error('Entry pertama bukan root directory.');
+    // assign paths
+    const seen = new Uint8Array(count); seen[0] = 1; entries[0].path = '';
+    const stack = [0];
+    while (stack.length) {
+      const di = stack.pop(); const d = entries[di];
+      const end = d.firstChild + d.childCount;
+      if (d.firstChild < 0 || end < d.firstChild || end > count) throw new Error('Rentang child directory ' + d.name + ' tidak valid.');
+      for (let c = d.firstChild; c < end; c++) {
+        if (seen[c]) throw new Error('Struktur direktori berulang atau siklik.');
+        seen[c] = 1;
+        const ce = entries[c];
+        ce.path = d.path === '' ? ce.name : d.path + '/' + ce.name;
+        if (ce.kind === 'dir') stack.push(c);
+      }
+    }
+    const byPath = new Map();
+    for (const e of entries) if (e.index !== 0) byPath.set(e.path, e);
+    return { entries, byPath, count, encTag: enc, nameField, size };
+  }
+
+  const isCompressed = e => e.kind === 'bin' && e.sizeField !== 0;
+
+  /* ---------- (de)compression ---------- */
+  async function streamBlob(blob, stream) {
+    return await new Response(blob.stream().pipeThrough(stream)).blob();
+  }
+  const inflateRaw = blob => streamBlob(blob, new DecompressionStream('deflate-raw'));
+  const deflateRaw = blob => streamBlob(blob, new CompressionStream('deflate-raw'));
+
+  /* ---------- extract ---------- */
+  const rawSlice = (src, e) => src.slice(e.dataOffset, e.dataOffset + e.storedSize);
+  async function extractBinary(src, e) {
+    if (e.kind === 'dir') throw new Error('Folder tidak dapat diekstrak sebagai file.');
+    if (e.kind !== 'bin') throw new Error('Entry ini bukan binary.');
+    if (e.encrypted) throw new Error('Entry terenkripsi (AES/NG) tidak dapat diekstrak.');
+    const raw = rawSlice(src, e);
+    if (!isCompressed(e)) return raw;
+    const out = await inflateRaw(raw);
+    if (out.size !== e.uncompressedSize) throw new Error('Ukuran hasil ekstraksi tidak cocok: ' + out.size + ' != ' + e.uncompressedSize);
+    return out;
+  }
+  function extractResource(src, e) {
+    if (e.kind !== 'res') throw new Error('Entry ini bukan resource RSC7.');
+    if (e.sizeField !== MAX_U24) return rawSlice(src, e);
+    return (async () => {
+      const hd = await readBytes(src, e.dataOffset, 16);
+      hd.set([0x52, 0x53, 0x43, 0x37]); hd[5] = 0; hd[7] = 0;
+      const dv = new DataView(hd.buffer); dv.setUint32(8, e.sys >>> 0, true); dv.setUint32(12, e.gfx >>> 0, true);
+      return new Blob([hd, src.slice(e.dataOffset + 16, e.dataOffset + e.storedSize)]);
+    })();
+  }
+  async function extractAny(src, e) {
+    return e.kind === 'res' ? extractResource(src, e) : extractBinary(src, e);
+  }
+
+  /* ---------- writer ---------- */
+  async function readResourceHeader(blob, label) {
+    if (blob.size < 16) throw new Error('File resource terlalu kecil, harus RSC7 valid minimal 16 byte: ' + label);
+    const h = await readBytes(blob, 0, 16);
+    if (!(h[0] === 0x52 && h[1] === 0x53 && h[2] === 0x43 && h[3] === 0x37)) throw new Error(label + ' bukan resource RSC7 valid (magic RSC7 tidak ditemukan).');
+    const dv = new DataView(h.buffer);
+    const sys = dv.getUint32(8, true), gfx = dv.getUint32(12, true);
+    if ((sys >>> 28) === 9 || (gfx >>> 28) === 9) throw new Error('Resource RSC7 terenkripsi belum didukung: ' + label);
+    return { sys, gfx };
+  }
+  async function hasRsc7(blob) {
+    if (blob.size < 16) return false;
+    const h = await readBytes(blob, 0, 4);
+    return h[0] === 0x52 && h[1] === 0x53 && h[2] === 0x43 && h[3] === 0x37;
+  }
+  function checkSegments(path) {
+    const segs = path.split('/');
+    for (const s of segs) {
+      if (s === '' || s === '.' || s === '..' || /[\\\0]/.test(s)) throw new Error('Path tujuan tidak valid: ' + path + '. Gunakan contoh player_one/namafile.ydd tanpa segmen kosong, . atau ..');
+    }
+    return segs;
+  }
+
+  async function rebuild(src, arc, repl, adds, dels, onProgress) {
+    const prog = m => { try { onProgress && onProgress(m); } catch (_) {} };
+    // 1. tree
+    const root = { name: '', dir: true, children: [], path: '' };
+    const nodes = new Map(); nodes.set('', root);
+    const sorted = arc.entries.filter(e => e.index !== 0);
+    for (const e of sorted) {
+      nodes.set(e.path, { name: e.name, dir: e.kind === 'dir', children: [], path: e.path, orig: e.kind === 'dir' ? null : e });
+    }
+    for (const e of sorted) {
+      const slash = e.path.lastIndexOf('/');
+      const parent = nodes.get(slash < 0 ? '' : e.path.slice(0, slash));
+      if (!parent) throw new Error('Parent folder hilang: ' + e.path);
+      parent.children.push(nodes.get(e.path));
+    }
+    const removeNode = path => {
+      const n = nodes.get(path); if (!n) throw new Error('Delete menunjuk path yang tidak ada.');
+      const slash = path.lastIndexOf('/');
+      const parent = nodes.get(slash < 0 ? '' : path.slice(0, slash));
+      parent.children = parent.children.filter(c => c !== n);
+      const drop = p => { const x = nodes.get(p); if (!x) return; x.children.forEach(c => drop(c.path)); nodes.delete(p); };
+      drop(path);
+    };
+    for (const p of dels) { if (repl.has(p)) throw new Error('Path tidak boleh di-replace dan di-delete sekaligus.'); }
+    for (const p of dels) {
+      let covered = false; for (let a = parentOf(p); a !== ''; a = parentOf(a)) if (dels.has(a)) covered = true;
+      if (!covered) removeNode(p);
+    }
+
+    // 2. replacements
+    prog('Menyiapkan penggantian file…');
+    for (const [path, blob] of repl) {
+      const n = nodes.get(path);
+      if (!n) throw new Error('Replace hanya boleh menunjuk file yang ada.');
+      if (n.dir) throw new Error(path + ' adalah folder, tidak bisa di-replace file.');
+      n.newData = blob; n.newKind = null;
+    }
+    // 3. additions
+    const ensureDir = (segs) => {
+      let cur = root, curPath = '';
+      for (const s of segs) {
+        const p = curPath === '' ? s : curPath + '/' + s;
+        let nx = cur.children.find(c => c.name.toLowerCase() === s.toLowerCase());
+        if (nx) {
+          if (!nx.dir) throw new Error('Folder tujuan bentrok dengan file yang sudah ada: ' + p);
+        } else {
+          nx = { name: s, dir: true, children: [], path: p, orig: null };
+          cur.children.push(nx); nodes.set(p, nx);
+        }
+        cur = nx; curPath = p;
+      }
+      return cur;
+    };
+    for (const [path, blob] of adds) {
+      const segs = checkSegments(path);
+      const name = segs.pop();
+      const dir = ensureDir(segs);
+      if (dir.children.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        const ex = dir.children.find(c => c.name.toLowerCase() === name.toLowerCase());
+        if (ex.dir) throw new Error(path + ' sudah ada sebagai folder.');
+        throw new Error('Path sudah ada: ' + path);
+      }
+      const full = dir.path === '' ? name : dir.path + '/' + name;
+      const n = { name, dir: false, children: [], path: full, orig: null, newData: blob, isNew: true };
+      dir.children.push(n); nodes.set(full, n);
+    }
+
+    // 4. resolve every file's payload
+    const files = [];
+    const collect = n => { for (const c of n.children) { if (c.dir) collect(c); else files.push(c); } };
+    collect(root);
+    let done = 0;
+    for (const f of files) {
+      if (f.newData) {
+        const b = f.newData;
+        if (f.orig && f.orig.encrypted) throw new Error('Entry terenkripsi tidak dapat di-replace. Payload terenkripsi hanya dipertahankan apa adanya bila tidak diubah.');
+        const asRes = f.orig ? f.orig.kind === 'res' : await hasRsc7(b);
+        if (!f.orig && !asRes && isResourceName(f.name)) throw new Error('File resource .' + extOf(f.name) + ' harus memiliki header RSC7: ' + f.name);
+        if (asRes) {
+          const hd = await readResourceHeader(b, f.name);
+          if (b.size >= MAX_U24) throw new Error('File ' + f.name + ' ditolak: versi RSC7 resource besar ini tidak dapat dipertahankan persis pada encoding ukuran RPF7.');
+          f.kind = 'res'; f.blob = b; f.stored = b.size; f.sizeField = b.size; f.sys = hd.sys; f.gfx = hd.gfx;
+        } else {
+          f.kind = 'bin'; f.encRaw = 0;
+          if (f.orig && isCompressed(f.orig)) {
+            const c = await deflateRaw(b);
+            if (c.size > 0 && c.size < MAX_U24 && c.size < b.size) { f.blob = c; f.stored = c.size; f.sizeField = c.size; f.uSize = b.size; }
+            else { f.blob = b; f.stored = b.size; f.sizeField = 0; f.uSize = b.size; }
+          } else { f.blob = b; f.stored = b.size; f.sizeField = 0; f.uSize = b.size; }
+          if (b.size > 0xFFFFFFFF) throw new Error('File terlalu besar untuk ukuran entry RPF7.');
+        }
+      } else {
+        const o = f.orig;
+        f.kind = o.kind; f.blob = rawSlice(src, o); f.stored = o.storedSize; f.sizeField = o.sizeField;
+        f.uSize = o.uncompressedSize; f.encRaw = o.encRaw; f.sys = o.sys; f.gfx = o.gfx;
+      }
+      if (++done % 200 === 0) { prog('Memproses ' + done + '/' + files.length + ' file…'); await new Promise(r => setTimeout(r, 0)); }
+    }
+
+    // 5. order + indices (dirs first, then lowercase name)
+    const cmp = (a, b) => {
+      if (a.dir !== b.dir) return a.dir ? -1 : 1;
+      const x = a.name.toLowerCase(), y = b.name.toLowerCase();
+      return x < y ? -1 : x > y ? 1 : 0;
+    };
+    const order = [root]; root.index = 0;
+    for (let qi = 0; qi < order.length; qi++) {
+      const n = order[qi];
+      if (!n.dir) continue;
+      n.children.sort(cmp);
+      for (let i = 1; i < n.children.length; i++) {
+        if (n.children[i].name.toLowerCase() === n.children[i - 1].name.toLowerCase()) throw new Error('Nama file/folder duplikat: ' + n.children[i].path);
+      }
+      n.firstChild = order.length; n.childCount = n.children.length;
+      for (const c of n.children) { c.index = order.length; order.push(c); }
+    }
+    const count = order.length;
+
+    // 6. names
+    const nameParts = [new Uint8Array([0])]; let nameLen = 1; const nameMap = new Map([['', 0]]);
+    const intern = s => {
+      if (nameMap.has(s)) return nameMap.get(s);
+      const b = te.encode(s); const off = nameLen;
+      nameParts.push(b, new Uint8Array([0])); nameLen += b.length + 1; nameMap.set(s, off); return off;
+    };
+    for (const n of order) { n.nameOffset = n === root ? 0 : intern(n.name); if (!n.dir && n.nameOffset > 0xFFFF) throw new Error('Nama file unik melewati batas offset 16-bit RPF7: ' + n.name); }
+    const namesPadded = Math.ceil(nameLen / 16) * 16;
+    const names = new Uint8Array(namesPadded); { let p = 0; for (const b of nameParts) { names.set(b, p); p += b.length; } }
+    if (count >= 500001) throw new Error('Jumlah entry tidak wajar: ' + count);
+
+    // 7. layout
+    const tocSize = 16 + count * 16 + namesPadded;
+    let cursor = align512(tocSize);
+    for (const n of order) {
+      if (n.dir) continue;
+      n.outOffset = cursor;
+      if (cursor / BLOCK > MAX_BLOCK) throw new Error('Rebuild melewati batas offset RPF7 sekitar 4 GiB. Pecah arsip menjadi beberapa pack.');
+      cursor = align512(cursor + n.stored);
+    }
+    if (cursor / BLOCK > MAX_BLOCK + 1) throw new Error('Rebuild melewati batas offset RPF7 sekitar 4 GiB. Pecah arsip menjadi beberapa pack.');
+
+    // 8. toc
+    const head = new Uint8Array(align512(tocSize));
+    const dv = new DataView(head.buffer);
+    dv.setUint32(0, MAGIC, true); dv.setUint32(4, count, true);
+    dv.setUint32(8, ((arc.nameField & 0xF0000000) | namesPadded) >>> 0, true);
+    dv.setUint32(12, arc.encTag, true);
+    for (const n of order) {
+      const p = 16 + n.index * 16;
+      if (n.dir) {
+        dv.setUint32(p, n.nameOffset, true); dv.setUint32(p + 4, DIR_IDENT, true);
+        dv.setUint32(p + 8, n.firstChild, true); dv.setUint32(p + 12, n.childCount, true);
+      } else {
+        const blk = n.outOffset / BLOCK;
+        dv.setUint16(p, n.nameOffset, true);
+        dv.setUint8(p + 2, n.sizeField & 0xFF); dv.setUint8(p + 3, (n.sizeField >> 8) & 0xFF); dv.setUint8(p + 4, (n.sizeField >> 16) & 0xFF);
+        const bv = n.kind === 'res' ? (blk | 0x800000) : blk;
+        dv.setUint8(p + 5, bv & 0xFF); dv.setUint8(p + 6, (bv >> 8) & 0xFF); dv.setUint8(p + 7, (bv >> 16) & 0xFF);
+        if (n.kind === 'res') { dv.setUint32(p + 8, n.sys >>> 0, true); dv.setUint32(p + 12, n.gfx >>> 0, true); }
+        else { dv.setUint32(p + 8, n.uSize >>> 0, true); dv.setUint32(p + 12, n.encRaw >>> 0, true); }
+      }
+    }
+    head.set(names, 16 + count * 16);
+
+    // 9. assemble
+    prog('Menyusun arsip…');
+    const parts = [head];
+    for (const n of order) {
+      if (n.dir) continue;
+      parts.push(n.blob);
+      const pad = align512(n.stored) - n.stored;
+      if (pad) parts.push(ZERO.subarray(0, pad));
+    }
+    const out = new Blob(parts, { type: 'application/octet-stream' });
+    return { blob: out, entryCount: count, outputBytes: out.size };
+  }
+
+  /* ---------- XML helpers ---------- */
+  function decodeXmlBytes(bytes) {
+    let enc = 'utf-8', bom = false, start = 0;
+    if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) { bom = true; start = 3; }
+    else if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) { enc = 'utf-16le'; bom = true; start = 2; }
+    else if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) { enc = 'utf-16be'; bom = true; start = 2; }
+    let text;
+    try { text = new TextDecoder(enc, { fatal: true }).decode(bytes.subarray(start)); }
+    catch (_) { throw new Error('Encoding XML tidak didukung: ' + enc); }
+    return { text, charset: enc, hasBom: bom };
+  }
+  function encodeXmlText(dec, text) {
+    if (dec.charset === 'utf-8') {
+      const b = te.encode(text);
+      if (!dec.hasBom) return b;
+      const o = new Uint8Array(b.length + 3); o.set([0xEF, 0xBB, 0xBF]); o.set(b, 3); return o;
+    }
+    const le = dec.charset === 'utf-16le';
+    const o = new Uint8Array(text.length * 2 + (dec.hasBom ? 2 : 0)); let p = 0;
+    if (dec.hasBom) { o[p++] = le ? 0xFF : 0xFE; o[p++] = le ? 0xFE : 0xFF; }
+    for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); if (le) { o[p++] = c & 255; o[p++] = c >> 8; } else { o[p++] = c >> 8; o[p++] = c & 255; } }
+    return o;
+  }
+  function isProbablyXmlText(t) { return /^\s*<(\?xml|!--|[A-Za-z_])/.test(t.replace(/^\uFEFF/, '')); }
+
+  class XmlErr extends Error { constructor(m, pos) { super(m); this.position = pos; } }
+  function lineCol(text, pos) {
+    let line = 1, col = 1;
+    for (let i = 0; i < pos && i < text.length; i++) { if (text[i] === '\n') { line++; col = 1; } else col++; }
+    return [line, col];
+  }
+  // tokenizer -> tree of {t:'el'|'text'|'raw', ...}
+  function parseNodes(text) {
+    let i = 0; const n = text.length;
+    const fail = (m, p) => { throw new XmlErr(m, p === undefined ? i : p); };
+    function parseUntil(closing) {
+      const out = [];
+      while (i < n) {
+        if (text[i] !== '<') {
+          const j = text.indexOf('<', i); const end = j < 0 ? n : j;
+          out.push({ t: 'text', raw: text.slice(i, end) }); i = end; continue;
+        }
+        if (text.startsWith('<!--', i)) { const e = text.indexOf('-->', i + 4); if (e < 0) fail('Komentar XML tidak ditutup'); out.push({ t: 'raw', raw: text.slice(i, e + 3) }); i = e + 3; continue; }
+        if (text.startsWith('<![CDATA[', i)) { const e = text.indexOf(']]>', i + 9); if (e < 0) fail('CDATA XML tidak ditutup'); out.push({ t: 'raw', raw: text.slice(i, e + 3) }); i = e + 3; continue; }
+        if (text.startsWith('<?', i)) { const e = text.indexOf('?>', i + 2); if (e < 0) fail('Instruksi pemrosesan XML tidak ditutup'); out.push({ t: 'raw', raw: text.slice(i, e + 2) }); i = e + 2; continue; }
+        if (text.startsWith('<!', i)) { const e = text.indexOf('>', i + 2); if (e < 0) fail('Deklarasi XML tidak ditutup'); out.push({ t: 'raw', raw: text.slice(i, e + 1) }); i = e + 1; continue; }
+        if (text.startsWith('</', i)) {
+          const e = text.indexOf('>', i); if (e < 0) fail('Tag penutup XML tidak lengkap');
+          const name = text.slice(i + 2, e).trim();
+          if (closing === null) fail('</' + name + '> tanpa tag pembuka', i);
+          if (name !== closing.name) fail('Tag penutup </' + name + '> tidak cocok dengan <' + closing.name + '>', i);
+          closing.closeRaw = text.slice(i, e + 1); i = e + 1; return out;
+        }
+        // open tag (respect quotes)
+        const start = i; let j = i + 1; let q = null;
+        while (j < n) { const c = text[j]; if (q) { if (c === q) q = null; } else if (c === '"' || c === "'") q = c; else if (c === '>') break; j++; }
+        if (j >= n) fail('Tag XML tidak lengkap', start);
+        const openRaw = text.slice(start, j + 1);
+        const m = /^<([^\s/>]+)/.exec(openRaw); if (!m) fail('Nama tag XML tidak valid', start);
+        i = j + 1;
+        const selfClose = /\/\s*>$/.test(openRaw);
+        const el = { t: 'el', name: m[1], openRaw, closeRaw: '', children: [], self: selfClose };
+        if (!selfClose) { el.children = parseUntil(el); }
+        out.push(el);
+      }
+      if (closing !== null) fail('Ada tag XML yang tidak ditutup.', n);
+      return out;
+    }
+    return parseUntil(null);
+  }
+  function validateXmlStructure(text) {
+    if (!text.trim()) return 'Dokumen XML kosong.';
+    try {
+      const nodes = parseNodes(text);
+      let roots = 0;
+      for (const nd of nodes) {
+        if (nd.t === 'el') roots++;
+        else if (nd.t === 'text' && nd.raw.trim() !== '') throw new XmlErr('Ada teks di luar elemen akar XML.', 0);
+      }
+      if (roots === 0) return 'Tidak ada elemen akar XML.';
+      if (roots > 1) return 'Ada lebih dari satu elemen akar XML.';
+    } catch (e) {
+      if (e instanceof XmlErr) { const [l, c] = lineCol(text, e.position); return e.message + ' (baris ' + l + ', kolom ' + c + ')'; }
+      throw e;
+    }
+    if (typeof DOMParser !== 'undefined') {
+      const doc = new DOMParser().parseFromString(text.replace(/^\uFEFF/, ''), 'application/xml');
+      const pe = doc.getElementsByTagName('parsererror')[0];
+      if (pe) return (pe.textContent || 'XML tidak valid').split('\n')[0].slice(0, 200);
+    }
+    return null;
+  }
+  function renderBlock(nd, depth, out) {
+    const pad = '  '.repeat(depth);
+    if (nd.t === 'raw') { out.push(pad + nd.raw.trim()); return; }
+    if (nd.t === 'text') { const t = nd.raw.trim(); if (t) out.push(pad + t); return; }
+    if (nd.self || nd.children.length === 0) { out.push(pad + nd.openRaw + (nd.self ? '' : nd.closeRaw)); return; }
+    const kids = nd.children.filter(c => !(c.t === 'text' && c.raw.trim() === ''));
+    if (kids.every(c => c.t === 'text')) { out.push(pad + nd.openRaw + kids.map(c => c.raw.trim()).join(' ') + nd.closeRaw); return; }
+    out.push(pad + nd.openRaw);
+    for (const c of kids) renderBlock(c, depth + 1, out);
+    out.push(pad + nd.closeRaw);
+  }
+  function formatXmlText(text) {
+    const bomless = text.replace(/^\uFEFF/, '');
+    const nodes = parseNodes(bomless); const out = [];
+    for (const nd of nodes) renderBlock(nd, 0, out);
+    return out.join('\n') + '\n';
+  }
+
+  /* ---------- batch planning (by file name) ---------- */
+  // folderPath: current folder; infos: [{displayPath,name,isDirectory,encrypted,markedDeleted}]
+  function planBatchMatch(fileName, folderPath, infos) {
+    const lc = fileName.toLowerCase();
+    const same = infos.filter(e => !e.isDirectory && e.name.toLowerCase() === lc);
+    const inFolder = same.filter(e => parentOf(e.path) === folderPath);
+    const pick = (list, where) => {
+      const live = list.filter(e => !e.markedDeleted);
+      if (list.length === 0) return null;
+      if (list.length > 1) return { action: 'skip', reason: 'nama sama ditemukan beberapa kali ' + where + ' (' + list.length + ')', targetPath: '' };
+      const e = list[0];
+      if (e.encrypted) return { action: 'skip', reason: 'entry terenkripsi tidak dapat di-replace', targetPath: e.path };
+      return { action: 'replace', reason: e.markedDeleted ? 'menggantikan file yang ditandai hapus' : 'replace', targetPath: e.path };
+    };
+    const a = pick(inFolder, 'di folder ini'); if (a) return a;
+    if (same.length === 1) return pick(same, 'di arsip');
+    if (same.length > 1) return { action: 'skip', reason: 'ambigu: nama sama di ' + same.length + ' folder lain dan tidak ada di folder yang sedang dibuka', targetPath: '' };
+    return { action: 'add', reason: 'file baru di folder ini', targetPath: folderPath ? folderPath + '/' + fileName : fileName };
+  }
+  function parentOf(p) { const i = p.lastIndexOf('/'); return i < 0 ? '' : p.slice(0, i); }
+
+  return { parse, isCompressed, extractBinary, extractResource, extractAny, rebuild, isResourceName, isXmlName, hasRsc7, readResourceHeader, decodeXmlBytes, encodeXmlText, isProbablyXmlText, validateXmlStructure, formatXmlText, planBatchMatch, parentOf, extOf, inflateRaw, deflateRaw, constants: { BLOCK, MAX_U24 } };
+})();
+if (typeof module !== 'undefined') module.exports = RPFCore;
+
+</script>
+<script>
+/* ===== RPFSkinEditor app — Credit by: Riandi Kurniawan ===== */
+(() => {
+'use strict';
+const C = RPFCore;
+const APP = 'RPFSkinEditor', VER = '1.1', CREDIT = 'Riandi Kurniawan';
+const $ = (s, r = document) => r.querySelector(s);
+
+/* ---------- icons ---------- */
+const ICONS = {
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  cube: '<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+  archive: '<rect x="3" y="3" width="18" height="5" rx="1.5"/><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  swap: '<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+  save: '<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  more: '<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',
+  back: '<path d="m15 18-6-6 6-6"/>',
+  down: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4h6v3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  open: '<path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  wand: '<path d="m4 20 11-11M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM19 12l.7 1.3L21 14l-1.3.7L19 16l-.7-1.3L17 14l1.3-.7z"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>'
+};
+const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+
+/* ---------- utils ---------- */
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const k in props || {}) {
+    const v = props[k];
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; el.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return el;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmtSize = n => { if (n < 1024) return n + ' B'; const u = ['KB', 'MB', 'GB']; let i = -1; do { n /= 1024; i++; } while (n >= 1024 && i < 2); return n.toFixed(n < 10 ? 2 : 1) + ' ' + u[i]; };
+const cleanFileName = n => String(n || '').split(/[\\/]/).pop().replace(/\0/g, '').trim();
+const baseName = p => p.slice(p.lastIndexOf('/') + 1);
+const joinPath = (a, b) => a ? a + '/' + b : b;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- state ---------- */
+const S = { stack: [], auto: false, search: '', limit: 150, handle: null, output: null, busy: false };
+const cur = () => S.stack[S.stack.length - 1];
+const stagedCount = L => L.repl.size + L.adds.size + L.dels.size;
+const anyStaged = () => S.stack.some(l => stagedCount(l) > 0);
+const isDeleted = (L, path) => { if (L.dels.has(path)) return true; for (let p = C.parentOf(path); p !== ''; p = C.parentOf(p)) if (L.dels.has(p)) return true; return false; };
+const lcFind = (L, path) => { const k = path.toLowerCase(); if (!L.lc) { L.lc = new Map(); for (const e of L.arc.entries) if (e.index) L.lc.set(e.path.toLowerCase(), e); } return L.lc.get(k); };
+const addKeyFind = (L, path) => { const k = path.toLowerCase(); for (const p of L.adds.keys()) if (p.toLowerCase() === k) return p; return null; };
+
+/* ---------- toast / progress / dialogs ---------- */
+let toastEl = null, toastTimer = 0;
+function toast(msg, kind = '') {
+  if (toastEl) toastEl.remove(); clearTimeout(toastTimer);
+  toastEl = h('div', { class: 'toast ' + kind, role: 'status' }, msg); document.body.append(toastEl);
+  toastTimer = setTimeout(() => { toastEl && toastEl.remove(); toastEl = null; }, kind === 'err' ? 6500 : 3400);
+}
+let progEl = null, progTxt = null;
+function showProgress(t) { if (!progEl) { progTxt = h('div', {}, t); progEl = h('div', { class: 'prog' }, h('div', { class: 'box' }, h('div', { class: 'spin' }), progTxt)); document.body.append(progEl); } progTxt.textContent = t; S.busy = true; }
+function setProgress(t) { if (progTxt) progTxt.textContent = t; }
+function hideProgress() { if (progEl) { progEl.remove(); progEl = null; } S.busy = false; }
+
+function dialog({ title, body, list, input, buttons }) {
+  return new Promise(res => {
+    let inp = null;
+    const close = v => { ov.remove(); res(v); };
+    const bw = h('div', { class: 'btns' }, (buttons || [{ id: 'ok', label: 'OK' }]).map(b => h('button', { class: 'btn sm ' + (b.cls || ''), onclick: () => close(input !== undefined ? { id: b.id, value: inp.value } : b.id) }, b.label)));
+    const bodyEl = h('div', { class: 'body' }, body || '');
+    if (list) bodyEl.append(h('div', { class: 'lst' }, list));
+    const dlg = h('div', { class: 'dlg', role: 'dialog' }, h('h3', {}, title), bodyEl);
+    if (input !== undefined) { inp = h('input', { class: 'fld', value: input, autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false' }); dlg.append(inp); }
+    dlg.append(bw);
+    const ov = h('div', { class: 'ov mid' }, dlg);
+    ov.addEventListener('click', e => { if (e.target === ov) close(null); });
+    document.body.append(ov);
+    if (inp) setTimeout(() => { inp.focus(); const i = inp.value.lastIndexOf('/') + 1; try { inp.setSelectionRange(i, inp.value.length); } catch (_) {} }, 60);
+  });
+}
+const confirmDlg = (title, body, yes = 'Lanjutkan', cls = '') => dialog({ title, body, buttons: [{ id: 'no', label: 'Batal', cls: 'ghost' }, { id: 'yes', label: yes, cls }] }).then(v => v === 'yes');
+const errDlg = (title, e) => dialog({ title, body: (e && e.message) ? e.message : String(e) });
+
+function sheet({ title, sub, actions }) {
+  const close = () => ov.remove();
+  const ov = h('div', { class: 'ov' }, h('div', { class: 'sheet' },
+    h('div', { class: 'gr' }), h('h3', {}, title), sub ? h('div', { class: 'sb' }, sub) : null,
+    actions.filter(Boolean).map(a => h('button', { class: 'act' + (a.danger ? ' danger' : ''), onclick: () => { close(); setTimeout(a.fn, 30); } }, h('span', { class: 'ai', html: ic(a.icon) }), h('span', {}, a.label)))));
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  document.body.append(ov);
+}
+
+/* ---------- file helpers ---------- */
+function pickFiles(multiple, accept) {
+  return new Promise(res => {
+    const inp = h('input', { type: 'file', style: 'display:none' });
+    if (multiple) inp.multiple = true; if (accept) inp.accept = accept;
+    inp.addEventListener('change', () => { res([...inp.files]); inp.remove(); });
+    inp.addEventListener('cancel', () => { res([]); inp.remove(); });
+    document.body.append(inp); inp.click();
+  });
+}
+function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: name, style: 'display:none' }); document.body.append(a); a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 60000);
+}
+
+/* ---------- level handling ---------- */
+async function makeLevel(blob, meta) {
+  const arc = await C.parse(blob);
+  return Object.assign({ arc, blob, folder: '', repl: new Map(), adds: new Map(), dels: new Set(), lc: null }, meta);
+}
+async function openTop(file, handle) {
+  showProgress('Membaca metadata arsip…');
+  try {
+    const L = await makeLevel(file, { title: file.name, name: file.name, parentPath: null });
+    S.stack = [L]; S.handle = handle || null; S.output = null; S.search = ''; S.limit = 150;
+    hideProgress(); render();
+    toast('RPF7 berhasil dibaca • ' + (L.arc.count - 1) + ' entry' + (L.arc.encTag ? ' • OPEN' : ' • NONE'), 'ok');
+  } catch (e) { hideProgress(); errDlg('Tidak dapat membuka arsip', e); }
+}
+async function openPicker() {
+  if (S.busy) return;
+  if (window.showOpenFilePicker) {
+    try {
+      const [fh] = await window.showOpenFilePicker({ types: [{ description: 'Arsip RPF', accept: { 'application/octet-stream': ['.rpf'] } }] });
+      return openTop(await fh.getFile(), fh);
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const f = await pickFiles(false, '.rpf,application/octet-stream'); if (f[0]) openTop(f[0], null);
+}
+async function openNested(r) {
+  const L = cur(); showProgress('Membuka arsip di dalam ' + r.name + '…');
+  try {
+    const blob = await getBlobForRow(r);
+    const N = await makeLevel(blob, { title: r.name, name: r.name, parentPath: r.path });
+    S.stack.push(N); S.search = ''; S.limit = 150; hideProgress(); render();
+    toast('Arsip di dalam dibuka • ' + (N.arc.count - 1) + ' entry', 'ok');
+  } catch (e) { hideProgress(); errDlg('Tidak dapat membuka RPF di dalam', e); }
+}
+function folderExists(L, p) { if (!p) return true; const e = L.arc.byPath.get(p); return !!(e && e.kind === 'dir') || [...L.adds.keys()].some(k => k.startsWith(p + '/')); }
+
+async function getBlobForRow(r) {
+  const L = cur(); const st = L.repl.get(r.path) || L.adds.get(r.path); if (st) return st;
+  return C.extractAny(L.blob, r.entry);
+}
+
+/* ---------- view model ---------- */
+function typeInfo(name, kind) {
+  if (kind === 'dir') return { cls: 't-dir', icon: 'folder', label: 'Folder' };
+  const x = C.extOf(name);
+  if (x === 'rpf') return { cls: 't-rpf', icon: 'archive', label: 'Arsip RPF' };
+  if (x === 'ydd') return { cls: 't-ydd', icon: 'cube', label: 'Model pakaian (YDD)' };
+  if (x === 'ytd') return { cls: 't-ytd', icon: 'image', label: 'Tekstur (YTD)' };
+  if (x === 'yft') return { cls: 't-yft', icon: 'cube', label: 'Model fragment (YFT)' };
+  if (['xml', 'meta', 'ymt'].includes(x)) return { cls: 't-xml', icon: 'code', label: x === 'ymt' ? 'Meta (YMT)' : 'XML / Meta' };
+  if (kind === 'res') return { cls: 't-res', icon: 'cube', label: 'Resource RSC7' };
+  return { cls: 't-bin', icon: 'file', label: 'File' };
+}
+function folderRows(L) {
+  const rows = [], f = L.folder, pre = f ? f + '/' : '';
+  for (const e of L.arc.entries) {
+    if (e.index === 0 || C.parentOf(e.path) !== f) continue;
+    rows.push({ entry: e, path: e.path, name: e.name, kind: e.kind, deleted: isDeleted(L, e.path), mod: L.repl.has(e.path), size: e.kind === 'bin' ? e.uncompressedSize : e.storedSize, enc: e.encrypted, cnt: e.childCount });
+  }
+  const virt = new Map();
+  for (const [p, b] of L.adds) {
+    if (!p.startsWith(pre)) continue;
+    const rest = p.slice(pre.length), i = rest.indexOf('/');
+    if (i < 0) rows.push({ path: p, name: rest, kind: b.__res ? 'res' : 'bin', added: true, size: b.size });
+    else { const d = rest.slice(0, i), dp = pre + d; if (!L.arc.byPath.has(dp)) virt.set(d, (virt.get(d) || 0) + 1); }
+  }
+  for (const [d, n] of virt) rows.push({ path: pre + d, name: d, kind: 'dir', added: true, virtual: true, cnt: n });
+  rows.sort((a, b) => (a.kind === 'dir') !== (b.kind === 'dir') ? (a.kind === 'dir' ? -1 : 1) : a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1);
+  return rows;
+}
+
+/* ---------- render ---------- */
+function topbar() {
+  const L = cur();
+  const canBack = L && (L.folder || S.stack.length > 1);
+  return h('div', { class: 'top' },
+    canBack ? h('button', { class: 'ibtn', 'aria-label': 'Kembali', onclick: goBack, html: ic('back') }) : h('div', { class: 'logo' }, 'R'),
+    h('div', { class: 'ttl' }, h('h1', {}, APP), h('small', { html: 'Credit by: <b>' + CREDIT + '</b>' })),
+    h('button', { class: 'ibtn', 'aria-label': 'Tema', onclick: toggleTheme, html: ic(document.documentElement.dataset.theme === 'light' ? 'moon' : 'sun') }),
+    h('button', { class: 'ibtn', 'aria-label': 'Tentang', onclick: aboutSheet, html: ic('info') }));
+}
+function homeView() {
+  return h('div', {},
+    h('div', { class: 'hero', id: 'drop' },
+      h('div', { class: 'big', html: ic('archive') }), h('h2', {}, 'Belum ada arsip dibuka'),
+      h('p', {}, 'Pilih arsip RPF7 NONE/OPEN untuk mulai. Buat cadangan sebelum mengedit.'),
+      h('button', { class: 'btn', onclick: openPicker, html: ic('open') + '<span>Buka RPF</span>' })),
+    h('div', { class: 'feat' },
+      h('div', {}, h('b', {}, 'Jelajah & cari'), 'Buka folder dan RPF di dalam RPF.'),
+      h('div', {}, h('b', {}, 'Replace / Tambah'), 'Ganti .ydd .ytd .ymt .yft, satuan atau banyak sekaligus.'),
+      h('div', {}, h('b', {}, 'Editor XML'), 'Validasi, rapikan, cari teks, lalu simpan.'),
+      h('div', {}, h('b', {}, 'Aman'), 'Payload terenkripsi dipertahankan apa adanya.')));
+}
+function archiveView() {
+  const L = cur(), a = L.arc;
+  const encN = a.entries.filter(e => e.encrypted).length;
+  const card = h('div', { class: 'arc' },
+    h('div', { class: 'row1' }, h('div', { class: 'ico', html: ic('archive') }),
+      h('div', { style: 'min-width:0' }, h('div', { class: 'nm' }, L.title), h('div', { class: 'sub' }, (S.stack.length > 1 ? 'Arsip di dalam • ' : 'RPF7 berhasil dibaca • ') + fmtSize(a.size)))),
+    h('div', { class: 'chips' },
+      h('span', { class: 'chip ac' }, 'RPF7 ' + (a.encTag ? 'OPEN' : 'NONE')),
+      h('span', { class: 'chip' }, (a.count - 1) + ' entry'),
+      encN ? h('span', { class: 'chip warn' }, encN + ' terenkripsi (dipertahankan)') : null,
+      stagedCount(L) ? h('span', { class: 'chip ok' }, stagedCount(L) + ' perubahan') : null,
+      S.stack.length > 1 ? h('span', { class: 'chip' }, 'Level ' + S.stack.length) : null),
+    h('div', { class: 'sw' }, h('span', {}, 'Auto rebuild', h('small', {}, S.auto ? 'Aktif: perubahan langsung dirakit' : 'Nonaktif: simpan manual')),
+      h('button', { class: 'tg' + (S.auto ? ' on' : ''), role: 'switch', 'aria-checked': String(S.auto), onclick: toggleAuto })));
+  // breadcrumb
+  const crumbs = h('div', { class: 'crumbs' });
+  if (S.stack.length > 1) { crumbs.append(h('button', { class: 'crumb', onclick: leaveNested }, '← Arsip induk'), h('span', { class: 'sep' }, '/')); }
+  const parts = L.folder ? L.folder.split('/') : [];
+  crumbs.append(h('button', { class: 'crumb' + (parts.length ? '' : ' cur'), onclick: () => { L.folder = ''; S.search = ''; S.limit = 150; render(); } }, '⌂ ' + (S.stack.length > 1 ? L.title : 'Arsip')));
+  parts.forEach((p, i) => {
+    const path = parts.slice(0, i + 1).join('/');
+    crumbs.append(h('span', { class: 'sep' }, '›'), h('button', { class: 'crumb' + (i === parts.length - 1 ? ' cur' : ''), onclick: () => { L.folder = path; S.search = ''; S.limit = 150; render(); } }, p));
+  });
+  const si = h('input', { type: 'search', placeholder: 'Cari file di folder ini', value: S.search, autocomplete: 'off', 'aria-label': 'Cari' });
+  si.addEventListener('input', () => { S.search = si.value; S.limit = 150; renderList(); });
+  const wrap = h('div', {}, card);
+  if (S.output) wrap.append(h('div', { class: 'banner' }, h('span', { html: ic('shield') }), h('div', {}, h('b', {}, 'Hasil rebuild siap'), fmtSize(S.output.blob.size) + ' • ' + S.output.name), h('button', { class: 'btn sm', onclick: downloadOutput, html: ic('down') + '<span>Unduh</span>' })));
+  wrap.append(crumbs, h('div', { class: 'search', html: ic('search') }, si), h('div', { class: 'hint', id: 'hint' }), h('div', { class: 'list', id: 'list' }));
+  return wrap;
+}
+function renderList() {
+  const L = cur(), list = $('#list'); if (!list) return;
+  let rows = folderRows(L); const q = S.search.trim().toLowerCase();
+  if (q) rows = rows.filter(r => r.name.toLowerCase().includes(q));
+  const hint = $('#hint');
+  hint.textContent = q ? (rows.length ? rows.length + ' hasil untuk “' + S.search.trim() + '”.' : '') : (rows.length + ' entry di folder ini. Ketuk untuk membuka, tahan atau tekan ⋯ untuk menu.');
+  list.replaceChildren();
+  if (!rows.length) {
+    list.append(h('div', { class: 'empty' }, h('b', {}, q ? 'Tidak ada file yang cocok' : 'Folder kosong'), q ? 'Coba kata kunci lain.' : 'Tekan Tambah untuk menambahkan .ydd/.ytd/.ymt/.yft.')); return;
+  }
+  rows.slice(0, S.limit).forEach(r => list.append(rowEl(r)));
+  if (rows.length > S.limit) list.append(h('button', { class: 'btn ghost sm morebtn', onclick: () => { S.limit += 200; renderList(); } }, 'Tampilkan lebih banyak (' + (rows.length - S.limit) + ')'));
+}
+function rowEl(r) {
+  const t = typeInfo(r.name, r.kind);
+  const badges = h('div', { class: 'bd' });
+  if (r.added && r.kind !== 'dir') badges.append(h('span', { class: 'bdg new' }, 'BARU'));
+  if (r.mod) badges.append(h('span', { class: 'bdg mod' }, 'DIUBAH'));
+  if (r.deleted) badges.append(h('span', { class: 'bdg del' }, 'DIHAPUS'));
+  if (r.enc) badges.append(h('span', { class: 'bdg enc' }, 'AES/NG'));
+  const meta = r.kind === 'dir' ? 'Folder · ' + (r.cnt || 0) + ' item' : t.label + ' · ' + fmtSize(r.size || 0);
+  const more = h('button', { class: 'more', 'aria-label': 'Menu', html: ic('more'), onclick: e => { e.stopPropagation(); entrySheet(r); } });
+  const el = h('div', { class: 'it' + (r.deleted ? ' del' : ''), role: 'button', tabindex: '0' },
+    h('div', { class: 'tile ' + t.cls, html: ic(t.icon) }),
+    h('div', { class: 'mid' }, h('div', { class: 'n' }, r.name), h('div', { class: 'm' }, meta), badges.childNodes.length ? badges : null), more);
+  let timer = 0, long = false;
+  el.addEventListener('pointerdown', () => { long = false; timer = setTimeout(() => { long = true; if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {} entrySheet(r); }, 520); });
+  ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(ev => el.addEventListener(ev, () => clearTimeout(timer)));
+  el.addEventListener('click', () => { if (long) { long = false; return; } rowTap(r); });
+  el.addEventListener('contextmenu', e => { e.preventDefault(); entrySheet(r); });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') rowTap(r); });
+  return el;
+}
+function dock() {
+  let d = $('#dock'); if (d) d.remove();
+  const L = cur(); if (!L) return;
+  const n = stagedCount(L), nested = S.stack.length > 1;
+  const b = (icon, label, fn, cls = '', cnt = 0, dis = false) => h('button', { class: 'dk ' + cls, disabled: dis, onclick: fn }, h('span', { html: ic(icon) }), label, cnt ? h('span', { class: 'cnt' }, cnt) : null);
+  d = h('div', { class: 'dock', id: 'dock' }, h('div', { class: 'bar' },
+    b('plus', 'Tambah', () => addFlow()), b('swap', 'Batch', batchFlow),
+    b('save', nested ? 'Ke induk' : 'Simpan', saveFlow, 'pri', n, !n), b('undo', 'Batal', cancelAll, '', 0, !n)));
+  document.body.append(d);
+}
+function footer() { return h('div', { class: 'foot', html: APP + ' v' + VER + ' • Credit by: <b>' + esc(CREDIT) + '</b>' }); }
+function render() {
+  const app = $('#app'); const L = cur();
+  app.replaceChildren(topbar(), L ? archiveView() : homeView(), footer());
+  if (L) { renderList(); dock(); } else { const d = $('#dock'); if (d) d.remove(); }
+}
+
+/* ---------- navigation ---------- */
+function goBack() {
+  const L = cur(); if (!L) return;
+  if (L.folder) { L.folder = C.parentOf(L.folder); S.search = ''; S.limit = 150; render(); } else if (S.stack.length > 1) leaveNested();
+}
+async function leaveNested() {
+  const L = cur(); if (S.stack.length < 2) return;
+  if (stagedCount(L) > 0) {
+    const r = await dialog({ title: 'Perubahan di arsip ini belum disimpan', body: stagedCount(L) + ' perubahan di arsip di dalam ini yang belum disimpan ke arsip induk. Simpan dulu, atau buang perubahan itu?',
+      buttons: [{ id: 'no', label: 'Batal', cls: 'ghost' }, { id: 'drop', label: 'BUANG & KEMBALI', cls: 'danger' }, { id: 'save', label: 'SIMPAN KE ARSIP INDUK' }] });
+    if (r === 'save') { const ok = await saveNestedToParent(S.stack.length - 1); if (!ok) return; } else if (r !== 'drop') return;
+  }
+  S.stack.pop(); S.search = ''; S.limit = 150; render();
+}
+function rowTap(r) {
+  if (S.busy) return; const L = cur();
+  if (r.kind === 'dir') { L.folder = r.path; S.search = ''; S.limit = 150; render(); window.scrollTo(0, 0); return; }
+  if (r.deleted) { toast('File ini ditandai untuk dihapus. Batalkan perubahan dulu untuk mengeditnya.', 'err'); return; }
+  if (r.kind === 'bin' && C.extOf(r.name) === 'rpf' && !r.enc) return openNested(r);
+  if (r.kind === 'bin' && C.isXmlName(r.name) && !r.enc) return openXml(r);
+  entrySheet(r);
+}
+
+/* ---------- entry operations ---------- */
+function entrySheet(r) {
+  if (S.busy) return; const L = cur(), t = typeInfo(r.name, r.kind);
+  const staged = L.repl.has(r.path) || L.adds.has(r.path) || (r.virtual);
+  const acts = [];
+  if (r.kind === 'dir') {
+    acts.push({ icon: 'folder', label: 'Buka folder', fn: () => rowTap(r) });
+    acts.push(r.deleted ? { icon: 'undo', label: 'Batalkan tanda hapus', fn: () => undelete(r) } : { icon: 'trash', label: r.virtual ? 'Buang folder tambahan' : 'Hapus folder', danger: true, fn: () => deleteRow(r) });
+  } else {
+    if (r.kind === 'bin' && C.extOf(r.name) === 'rpf' && !r.enc && !r.deleted) acts.push({ icon: 'archive', label: 'Buka arsip RPF di dalam', fn: () => openNested(r) });
+    if (r.kind === 'bin' && C.isXmlName(r.name) && !r.enc && !r.deleted) acts.push({ icon: 'code', label: 'Edit XML', fn: () => openXml(r) });
+    if (!r.enc) acts.push({ icon: 'down', label: r.kind === 'res' ? 'Ekstrak resource' : 'Ekstrak file', fn: () => extractRow(r) });
+    if (!r.enc && !r.deleted) acts.push({ icon: 'swap', label: r.kind === 'res' ? 'Ganti / Replace resource' : 'Ganti / Replace file', fn: () => replaceRow(r) });
+    if (staged && !r.virtual) acts.push({ icon: 'undo', label: r.added ? 'Buang file baru ini' : 'Batalkan perubahan file ini', fn: () => revertRow(r) });
+    acts.push(r.deleted ? { icon: 'undo', label: 'Batalkan tanda hapus', fn: () => undelete(r) } : { icon: 'trash', label: 'Hapus file / folder', danger: true, fn: () => deleteRow(r) });
+  }
+  sheet({ title: r.name, sub: (r.kind === 'dir' ? 'Folder' : t.label + ' • ' + fmtSize(r.size || 0)) + (r.enc ? ' • terenkripsi, hanya dipertahankan' : ''), actions: acts });
+}
+async function extractRow(r) {
+  showProgress('Mengekstrak ' + r.name + '…');
+  try { const b = await getBlobForRow(r); saveBlob(b, r.name); hideProgress(); toast('Ekstraksi selesai: ' + r.name + ' (' + fmtSize(b.size) + ')', 'ok'); }
+  catch (e) { hideProgress(); errDlg('Ekstraksi gagal', e); }
+}
+async function validateFile(file, name, kind) {
+  const a = C.extOf(file.name), b = C.extOf(name);
+  if (kind !== 'new' && a !== b) throw new Error('File pengganti tidak valid. File .' + (a || '?') + ' tidak sama dengan ekstensi file .' + (b || '?') + '.');
+  const rsc = await C.hasRsc7(file);
+  if (kind === 'res' || (kind === 'new' && C.isResourceName(name))) {
+    if (!rsc) throw new Error('File resource .' + (b || a) + ' harus memiliki header RSC7: ' + file.name);
+    if (file.size >= C.constants.MAX_U24) throw new Error('File ' + file.name + ' ditolak: versi RSC7 resource besar ini tidak dapat dipertahankan persis pada encoding ukuran RPF7.');
+  }
+  if (rsc && (kind === 'res' || kind === 'new')) await C.readResourceHeader(file, file.name);
+  file.__res = (kind === 'res') || (kind === 'new' && rsc);
+  return rsc;
+}
+async function replaceRow(r) {
+  const L = cur(); const fs = await pickFiles(false); if (!fs[0]) return;
+  try {
+    await validateFile(fs[0], r.name, r.kind === 'res' ? 'res' : 'bin');
+    stage(L, r.path, fs[0], r.added);
+    afterChange('File pengganti disiapkan: ' + r.name);
+  } catch (e) { errDlg('Gagal menyiapkan file', e); }
+}
+function stage(L, path, blob, isAdd) {
+  if (isAdd || L.adds.has(path)) L.adds.set(path, blob); else { L.repl.set(path, blob); L.dels.delete(path); }
+}
+function revertRow(r) {
+  const L = cur(); L.repl.delete(r.path); L.adds.delete(r.path); afterChange('Perubahan dibatalkan: ' + r.name, false);
+}
+async function deleteRow(r) {
+  const L = cur();
+  if (r.virtual) { const pre = r.path + '/'; [...L.adds.keys()].forEach(k => k.startsWith(pre) && L.adds.delete(k)); return afterChange('Folder tambahan dibuang.', false); }
+  if (r.added) { L.adds.delete(r.path); return afterChange('File baru dibuang.', false); }
+  const ok = await confirmDlg('Hapus file / folder', 'Tandai item ini untuk dihapus saat perubahan disimpan?' + (S.auto ? '\n\nAuto rebuild akan langsung me-rebuild arsip dan menyimpan hasilnya.' : ''), 'Hapus', 'danger');
+  if (!ok) return;
+  L.repl.delete(r.path); L.dels.add(r.path);
+  if (r.kind === 'dir') { const pre = r.path + '/'; [...L.dels].forEach(k => k.startsWith(pre) && L.dels.delete(k)); [...L.repl.keys()].forEach(k => k.startsWith(pre) && L.repl.delete(k)); [...L.adds.keys()].forEach(k => k.startsWith(pre) && L.adds.delete(k)); }
+  afterChange('Ditandai untuk dihapus: ' + r.name);
+}
+function assertParentKept(L, path) {
+  const p = C.parentOf(path);
+  if (p && isDeleted(L, p)) throw new Error('Folder induk dari ' + path + ' ditandai hapus. Batalkan tanda hapus folder itu dulu.');
+}
+function undelete(r) {
+  const L = cur();
+  try { assertParentKept(L, r.path); } catch (e) { return toast(e.message, 'err'); }
+  L.dels.delete(r.path); afterChange('Tanda hapus dibatalkan.', false);
+}
+async function cancelAll() {
+  const L = cur(); if (!stagedCount(L)) return toast('Belum ada perubahan di arsip ini.');
+  if (!(await confirmDlg('Batalkan perubahan', 'Buang ' + stagedCount(L) + ' perubahan yang belum disimpan di arsip ini?', 'Batalkan perubahan', 'danger'))) return;
+  L.repl.clear(); L.adds.clear(); L.dels.clear(); render(); toast('Semua perubahan dibuang.');
+}
+
+/* ---------- add / batch ---------- */
+function normalizeAddPath(p) { return String(p || '').trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, ''); }
+async function applyAdd(L, file, path) {
+  const segs = path.split('/');
+  for (let i = 0; i < segs.length - 1; i++) {
+    const pre = segs.slice(0, i + 1).join('/'), low = pre.toLowerCase() + '/';
+    const real = lcFind(L, pre), staged = [...L.adds.keys()].find(k => k.toLowerCase().startsWith(low));
+    if (real) segs[i] = real.name; else if (staged) segs[i] = staged.split('/')[i];
+  }
+  path = segs.join('/');
+  for (const s of segs) if (!s || s === '.' || s === '..') throw new Error('Path tujuan tidak valid: ' + path + '. Gunakan contoh player_one/namafile.ydd tanpa segmen kosong, . atau ..');
+  const name = segs[segs.length - 1];
+  for (let i = 1; i < segs.length; i++) { const pre = lcFind(L, segs.slice(0, i).join('/')); if (pre && pre.kind !== 'dir') throw new Error('Folder tujuan bentrok dengan file yang sudah ada: ' + pre.path); }
+  const orig = lcFind(L, path);
+  if (orig) {
+    if (orig.kind === 'dir') throw new Error(path + ' sudah ada sebagai folder.');
+    if (orig.encrypted) throw new Error('Entry terenkripsi tidak dapat di-replace. Payload terenkripsi hanya dipertahankan apa adanya bila tidak diubah.');
+    assertParentKept(L, orig.path);
+    await validateFile(file, orig.name, orig.kind === 'res' ? 'res' : 'bin_any');
+    L.dels.delete(orig.path); L.repl.set(orig.path, file); return 'replace';
+  }
+  await validateFile(file, name, 'new');
+  const old = addKeyFind(L, path); if (old) L.adds.delete(old);
+  L.adds.set(path, file); return 'add';
+}
+async function addFlow() {
+  if (S.busy) return; const L = cur();
+  const files = await pickFiles(true); if (!files.length) return;
+  let added = 0, rep = 0, skip = 0;
+  for (const f of files) {
+    const base = cleanFileName(f.name); if (!base) { skip++; toast('File tanpa nama dilewati.', 'err'); continue; }
+    const r = await dialog({ title: 'Tambah file ke arsip', body: base + ' (' + fmtSize(f.size) + ')\nPath tujuan di dalam RPF sudah terisi otomatis dari folder yang sedang dibuka. Folder tujuan baru akan dibuat otomatis. Tekan TAMBAHKAN untuk melanjutkan.', input: joinPath(L.folder, base), buttons: [{ id: 'skip', label: 'Lewati', cls: 'ghost' }, { id: 'ok', label: 'TAMBAHKAN' }] });
+    if (!r || r.id !== 'ok') { skip++; continue; }
+    try { const k = await applyAdd(L, f, normalizeAddPath(r.value)); k === 'add' ? added++ : rep++; } catch (e) { skip++; await errDlg('File ditolak', e); }
+  }
+  if (added || rep) afterChange('Tambah file selesai: ' + added + ' ditambahkan, ' + rep + ' replace, ' + skip + ' dilewati.');
+}
+async function batchFlow() {
+  if (S.busy) return; const L = cur();
+  const files = await pickFiles(true); if (!files.length) return;
+  const byName = new Map(), notes = [];
+  for (const f of files) { const n = cleanFileName(f.name); if (!n) { notes.push('File tanpa nama dilewati.'); continue; } const k = n.toLowerCase(); if (byName.has(k)) notes.push(byName.get(k).name + ' dilewati: ada file terpilih lain dengan nama sama, yang terakhir yang dipakai.'); byName.set(k, f); }
+  const infos = L.arc.entries.filter(e => e.index).map(e => ({ path: e.path, name: e.name, isDirectory: e.kind === 'dir', encrypted: e.encrypted, markedDeleted: isDeleted(L, e.path) }));
+  for (const p of L.adds.keys()) infos.push({ path: p, name: baseName(p), isDirectory: false, encrypted: false, markedDeleted: false });
+  const plan = [...byName.values()].map(f => Object.assign({ file: f, name: cleanFileName(f.name) }, C.planBatchMatch(cleanFileName(f.name), L.folder, infos)));
+  const g = a => plan.filter(p => p.action === a);
+  const line = p => '• ' + p.name + (p.action === 'skip' ? ' — ' + p.reason : ' → ' + p.targetPath);
+  const sec = (t, arr) => arr.length ? t + ' (' + arr.length + ')\n' + arr.slice(0, 10).map(line).join('\n') + (arr.length > 10 ? '\n… +' + (arr.length - 10) + ' lainnya' : '') + '\n\n' : '';
+  const todo = g('replace').length + g('add').length;
+  const r = await dialog({ title: 'Konfirmasi batch file', body: 'Pencocokan berdasarkan nama file: nama sama di folder ini di-replace di sini, nama unik di folder lain di-replace di path aslinya, nama yang tidak ditemukan ditambahkan baru di folder ini, nama ambigu dilewati.' + (S.auto ? '\n\nTekan TERAPKAN: semua perubahan disimpan dengan SATU kali auto rebuild untuk seluruh batch.' : '\n\nTekan TERAPKAN: semua perubahan disiapkan (DIUBAH/BARU), lalu tekan SIMPAN.'),
+    list: sec('REPLACE', g('replace')) + sec('TAMBAH BARU', g('add')) + sec('DILEWATI', g('skip')) + notes.join('\n'),
+    buttons: [{ id: 'no', label: 'Batal', cls: 'ghost' }, todo ? { id: 'yes', label: 'TERAPKAN' } : null].filter(Boolean) });
+  if (r !== 'yes') return toast('Batch dibatalkan, tidak ada perubahan.');
+  let rep = 0, add = 0, skip = g('skip').length; const errs = [];
+  for (const p of plan) {
+    if (p.action === 'skip') continue;
+    try {
+      const orig = lcFind(L, p.targetPath);
+      if (p.action === 'replace' && orig) { assertParentKept(L, orig.path); await validateFile(p.file, orig.name, orig.kind === 'res' ? 'res' : 'bin_any'); L.dels.delete(orig.path); L.repl.set(orig.path, p.file); rep++; }
+      else if (p.action === 'replace') { await validateFile(p.file, p.name, 'new'); L.adds.set(p.targetPath, p.file); rep++; }
+      else { await applyAdd(L, p.file, p.targetPath) === 'add' ? add++ : rep++; }
+    } catch (e) { skip++; errs.push(p.name + ': ' + e.message); }
+  }
+  if (errs.length) await dialog({ title: 'Sebagian file ditolak', body: errs.length + ' file dilewati:', list: errs.join('\n') });
+  if (rep || add) afterChange('Batch selesai: ' + rep + ' replace, ' + add + ' ditambah, ' + skip + ' dilewati.'); else toast('Batch selesai: 0 replace, 0 ditambah, ' + skip + ' dilewati.');
+}
+
+/* ---------- save / rebuild ---------- */
+async function verify(L, blob) {
+  const arc2 = await C.parse(blob);
+  for (const p of [...L.adds.keys(), ...L.repl.keys()]) { if (!lcFindIn(arc2, p)) throw new Error('Entry ' + p + ' tidak ditemukan setelah rebuild.'); }
+  return arc2;
+}
+function lcFindIn(arc, path) { const k = path.toLowerCase(); for (const e of arc.entries) if (e.index && e.path.toLowerCase() === k) return e; return null; }
+async function rebuildLevel(L) {
+  const res = await C.rebuild(L.blob, L.arc, L.repl, L.adds, L.dels, setProgress);
+  setProgress('Memverifikasi hasil…'); const arc2 = await verify(L, res.blob);
+  return { blob: res.blob, arc2, entryCount: res.entryCount };
+}
+function adopt(L, blob, arc2) {
+  L.blob = blob; L.arc = arc2; L.repl.clear(); L.adds.clear(); L.dels.clear(); L.lc = null;
+  if (L.folder && !folderExists(L, L.folder)) L.folder = '';
+}
+async function saveNestedToParent(i) {
+  const L = S.stack[i], P = S.stack[i - 1];
+  showProgress('Me-rebuild ' + L.title + '…');
+  try {
+    const r = await rebuildLevel(L); r.blob.__res = false;
+    if (P.adds.has(L.parentPath)) P.adds.set(L.parentPath, r.blob); else { P.repl.set(L.parentPath, r.blob); P.dels.delete(L.parentPath); }
+    adopt(L, r.blob, r.arc2); hideProgress(); return true;
+  } catch (e) { hideProgress(); errDlg('Simpan ke arsip induk gagal', e); return false; }
+}
+async function writeTop(T, blob) {
+  if (S.handle) {
+    if (S.handle.requestPermission) { const p = await S.handle.requestPermission({ mode: 'readwrite' }); if (p !== 'granted') throw new Error('Penyedia file tidak mengizinkan penulisan ke file asli.'); }
+    const w = await S.handle.createWritable(); await w.write(blob); await w.close();
+    const nf = await S.handle.getFile(); const arc2 = await C.parse(nf); adopt(T, nf, arc2); S.output = null; return 'handle';
+  }
+  return 'download';
+}
+async function reloadChain() {
+  for (let i = 1; i < S.stack.length; i++) {
+    const P = S.stack[i - 1], L = S.stack[i]; const e = P.arc.byPath.get(L.parentPath);
+    if (!e) { S.stack.length = i; break; }
+    const b = await C.extractBinary(P.blob, e); const arc = await C.parse(b); L.blob = b; L.arc = arc; L.lc = null;
+  }
+}
+async function commitAll(manual) {
+  // push nested levels upward, then write the top archive
+  for (let i = S.stack.length - 1; i > 0; i--) if (stagedCount(S.stack[i]) > 0) { if (!(await saveNestedToParent(i))) return false; showProgress('Menyimpan…'); }
+  const T = S.stack[0];
+  if (stagedCount(T) === 0) return true;
+  showProgress('Me-rebuild ' + T.title + '…');
+  try {
+    const r = await rebuildLevel(T);
+    const how = await writeTop(T, r.blob);
+    if (how === 'download') {
+      if (manual) { saveBlob(r.blob, T.name); S.output = null; } else S.output = { blob: r.blob, name: T.name };
+      adopt(T, r.blob, r.arc2);
+    }
+    await reloadChain();
+    hideProgress(); render();
+    toast(how === 'handle' ? 'Simpan berhasil. Arsip asli telah ditimpa.' : manual ? 'Rebuild selesai • ' + (r.entryCount - 1) + ' entry • ' + fmtSize(r.blob.size) + ' diunduh sebagai ' + T.name : 'Auto rebuild selesai • tekan Unduh untuk menyimpan hasilnya', 'ok');
+    return true;
+  } catch (e) { hideProgress(); errDlg('Rebuild gagal', e.message + '\n\nFile asli tidak berubah. Perubahan tetap disiapkan dan bisa disimpan manual.'); return false; }
+}
+async function saveFlow() {
+  if (S.busy) return; const L = cur(); if (!stagedCount(L)) return toast('Tidak ada perubahan.');
+  if (S.stack.length > 1) {
+    if (!(await confirmDlg('Simpan ke arsip induk?', 'Arsip di dalam ini akan di-rebuild dan disiapkan sebagai perubahan di arsip induk. File asli belum ditimpa; kamu masih harus menekan SIMPAN di level teratas. Pastikan ruang kosong cukup untuk file sementara sebesar arsip ini. Lanjutkan?', 'SIMPAN KE ARSIP INDUK'))) return;
+    if (await saveNestedToParent(S.stack.length - 1)) { render(); toast('Perubahan tersimpan ke arsip induk • tekan SIMPAN di level teratas', 'ok'); if (S.auto) { await sleep(50); await commitAll(false); } }
+    return;
+  }
+  const encN = L.arc.entries.filter(e => e.encrypted).length;
+  const note = encN ? '\n\nArsip ini berisi payload terenkripsi AES/NG. Payload itu dipertahankan apa adanya (tidak didekripsi), hanya file yang kamu ubah yang ditulis ulang. Wajib buat cadangan dan uji hasilnya di game.' : '';
+  const yes = await confirmDlg(S.handle ? 'Timpa arsip RPF asli?' : 'Simpan perubahan', (S.handle ? 'Perubahan akan disimpan ke file RPF yang sedang dibuka, bukan membuat RPF baru. Sebaiknya buat salinan cadangan terlebih dahulu. Lanjutkan?' : 'Arsip akan di-rebuild lalu diunduh sebagai ' + L.name + ' (' + stagedCount(L) + ' perubahan). File asli di penyimpanan tidak ikut berubah — ganti secara manual setelah diuji. Lanjutkan?') + note, S.handle ? 'TIMPA & SIMPAN' : 'REBUILD & UNDUH');
+  if (yes) await commitAll(true);
+}
+function downloadOutput() { if (S.output) { saveBlob(S.output.blob, S.output.name); toast('Mengunduh ' + S.output.name, 'ok'); S.output = null; render(); } }
+async function afterChange(msg, success = true) {
+  render(); if (msg) toast(msg, success ? 'ok' : '');
+  if (S.auto && anyStaged() && !S.busy) { await sleep(60); await commitAll(false); }
+}
+async function toggleAuto() {
+  if (S.auto) { S.auto = false; render(); return toast('Auto rebuild nonaktif. Perubahan tetap disiapkan; tekan Simpan.'); }
+  const body = 'Dengan AUTO REBUILD aktif, setiap replace, tambah, dan hapus file akan langsung me-rebuild arsip ini (termasuk arsip induknya) ' + (S.handle ? 'dan menimpa file RPF asli, tanpa menekan tombol simpan.' : 'dan menyiapkan hasilnya untuk diunduh (tombol Unduh muncul di atas daftar).') + '\n\nSebaiknya buat salinan cadangan file RPF asli terlebih dahulu. Auto rebuild bisa dimatikan kapan saja lewat switch Auto rebuild.' + (anyStaged() ? '\n\nAktifkan dan simpan perubahan ini sekarang?' : '');
+  const r = await dialog({ title: 'Auto rebuild & simpan otomatis?', body, buttons: [{ id: 'no', label: 'Batal', cls: 'ghost' }, { id: 'manual', label: 'SIMPAN MANUAL SAJA', cls: 'ghost' }, { id: 'yes', label: 'AKTIFKAN & SIMPAN' }] });
+  if (r === 'yes' || r === 'manual') { S.auto = r === 'yes'; render(); if (S.auto) { toast('Auto rebuild aktif.', 'ok'); if (anyStaged()) await commitAll(false); } }
+}
+
+/* ---------- XML editor ---------- */
+async function openXml(r) {
+  if (S.busy) return; const L = cur(); showProgress('Membuka editor XML: ' + r.name + '…');
+  try {
+    const blob = await getBlobForRow(r);
+    if (blob.size > 2 * 1024 * 1024) { hideProgress(); return dialog({ title: 'File XML terlalu besar untuk editor', body: 'File XML ini lebih dari 2 MB setelah dekompresi, terlalu besar untuk editor. Gunakan Ekstrak lalu Ganti / Replace.' }); }
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const dec = C.decodeXmlBytes(bytes);
+    if (dec.text.includes('\0') || !C.isProbablyXmlText(dec.text)) { hideProgress(); return dialog({ title: 'Bukan XML teks', body: 'File ini bukan XML teks (kemungkinan binary PSO), belum bisa diedit di sini. Gunakan Ekstrak lalu Ganti / Replace bila perlu.' }); }
+    hideProgress(); xmlEditor(r, L, dec);
+  } catch (e) { hideProgress(); errDlg('Tidak dapat membuka editor XML', e); }
+}
+function xmlEditor(r, L, dec) {
+  let orig = dec.text; const pre = C.validateXmlStructure(orig);
+  const ta = h('textarea', { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', wrap: 'off' }); ta.value = orig;
+  const stat = h('span', {}), pos = h('span', {}), chip = h('span', {});
+  const setStatus = (t, cls = '') => { stat.textContent = t; stat.className = cls; };
+  const updPos = () => { const i = ta.selectionStart, before = ta.value.slice(0, i); pos.textContent = 'Baris ' + (before.split('\n').length) + ', kolom ' + (i - before.lastIndexOf('\n')); chip.textContent = ta.value !== orig ? '● belum disimpan' : ''; };
+  setStatus(pre ? 'Peringatan: file asli tidak well-formed (' + pre + '). Simpan akan ditolak sampai XML diperbaiki.' : 'XML valid (well-formed).', pre ? 'bad' : 'ok'); updPos();
+  const close = async () => { if (ta.value !== orig && !(await confirmDlg('Buang perubahan XML?', 'Ada perubahan di editor yang belum disimpan. Buang perubahan itu dan kembali ke daftar file?', 'BUANG & KEMBALI', 'danger'))) return; ed.remove(); };
+  const check = () => { const e = C.validateXmlStructure(ta.value); e ? setStatus('XML tidak valid: ' + e, 'bad') : setStatus('XML valid (well-formed).', 'ok'); return e; };
+  const format = () => { try { const e = C.validateXmlStructure(ta.value); if (e) return setStatus('XML tidak valid, tidak bisa dirapikan: ' + e, 'bad'); const t = C.formatXmlText(ta.value); if (t === ta.value) setStatus('XML sudah rapi.', 'ok'); else { ta.value = t; setStatus('XML dirapikan (indentasi 2 spasi).', 'ok'); } updPos(); } catch (e) { setStatus(e.message, 'bad'); } };
+  const save = async () => {
+    const e = check(); if (e) return toast('XML tidak valid, belum disimpan', 'err');
+    if (ta.value === orig) return toast('Tidak ada perubahan.');
+    try {
+      const bytes = C.encodeXmlText(dec, ta.value); const nb = new Blob([bytes]); nb.__res = false;
+      stage(L, r.path, nb, r.added); orig = ta.value; updPos(); setStatus('Edit XML disiapkan: ' + fmtSize(bytes.length) + (S.auto ? ' • Auto rebuild berjalan…' : ' • tekan Simpan di daftar file'), 'ok');
+      await afterChange('Edit XML disiapkan: ' + r.name);
+    } catch (er) { errDlg('Tidak dapat menulis XML', er); }
+  };
+  const q = h('input', { type: 'search', placeholder: 'Cari teks di XML…', autocomplete: 'off', 'aria-label': 'Cari teks di editor XML' });
+  const find = () => {
+    const s = q.value; if (!s) return toast('Ketik teks yang dicari dulu.');
+    const t = ta.value.toLowerCase(), n = s.toLowerCase(); let i = t.indexOf(n, ta.selectionEnd); if (i < 0) i = t.indexOf(n);
+    if (i < 0) return toast('Tidak ada hasil untuk “' + s + '”.');
+    ta.focus(); ta.setSelectionRange(i, i + s.length);
+    const line = ta.value.slice(0, i).split('\n').length - 1, lh = parseFloat(getComputedStyle(ta).lineHeight) || 20;
+    ta.scrollTop = Math.max(0, line * lh - ta.clientHeight / 3); updPos();
+  };
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') find(); });
+  ['keyup', 'click', 'input'].forEach(ev => ta.addEventListener(ev, updPos));
+  const tbtn = (icon, label, fn, cls = '') => h('button', { class: 'btn sm ' + cls, onclick: fn, html: ic(icon) + '<span>' + label + '</span>' });
+  const ed = h('div', { class: 'xed' },
+    h('div', { class: 'hd' }, h('button', { class: 'ibtn', 'aria-label': 'Tutup', onclick: close, html: ic('back') }), h('div', { class: 'tt' }, h('b', {}, 'Edit XML'), h('small', {}, r.path))),
+    h('div', { class: 'tb' }, tbtn('check', 'Cek', check, 'ghost'), tbtn('wand', 'Rapikan', format, 'ghost'), tbtn('save', 'Simpan', save)),
+    h('div', { class: 'sr' }, h('div', { class: 'search', html: ic('search') }, q), h('button', { class: 'btn sm ghost', onclick: find }, 'Cari')),
+    ta, h('div', { class: 'st' }, stat, pos, chip));
+  document.body.append(ed);
+}
+
+/* ---------- misc ---------- */
+function toggleTheme() {
+  const d = document.documentElement, light = d.dataset.theme === 'light' || (!d.dataset.theme && matchMedia('(prefers-color-scheme: light)').matches);
+  d.dataset.theme = light ? 'dark' : 'light'; try { localStorage.setItem('rse-theme', d.dataset.theme); } catch (_) {} render();
+}
+function aboutSheet() {
+  const acts = [{ icon: 'info', label: 'RPFSkinEditor v' + VER + ' — Credit by: ' + CREDIT, fn: () => {} }];
+  if (cur()) acts.push({ icon: 'x', label: 'Tutup arsip', danger: true, fn: closeArchive });
+  sheet({ title: APP, sub: 'Editor arsip RPF7 (GTA V Legacy) NONE/OPEN • replace, tambah, hapus, edit XML. Semua diproses lokal di perangkatmu; tidak ada file yang diunggah.', actions: acts });
+}
+async function closeArchive() {
+  if (anyStaged() && !(await confirmDlg('Tutup arsip?', 'Ada perubahan yang belum disimpan. Tutup dan buang perubahan itu?', 'Tutup & buang', 'danger'))) return;
+  S.stack = []; S.handle = null; S.output = null; S.search = ''; render();
+}
+
+/* ---------- boot ---------- */
+try { const t = localStorage.getItem('rse-theme'); if (t) document.documentElement.dataset.theme = t; } catch (_) {}
+window.addEventListener('beforeunload', e => { if (anyStaged() || S.output) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('error', e => { if (S.busy) hideProgress(); });
+window.addEventListener('unhandledrejection', e => { if (S.busy) hideProgress(); toast('Terjadi kesalahan: ' + (e.reason && e.reason.message || e.reason), 'err'); });
+['dragover', 'drop'].forEach(ev => window.addEventListener(ev, e => e.preventDefault()));
+window.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f && /\.rpf$/i.test(f.name) && !S.stack.length) openTop(f, null); });
+window.__RSE = { S, C, openTop, render, applyAdd, rowTap, folderRows, commitAll, saveFlow, openNested, leaveNested, stage, afterChange };
+render();
+})();
+
+</script>
+</body>
+</html>

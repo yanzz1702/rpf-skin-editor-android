@@ -1,0 +1,7 @@
+{
+  "appId": "com.riandikurniawan.rpfskineditor",
+  "appName": "RPFSkinEditor",
+  "webDir": "www",
+  "backgroundColor": "#0b0d14",
+  "android": { "allowMixedContent": false }
+}

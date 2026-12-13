@@ -1,0 +1,54 @@
+name: Build RPFSkinEditor APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - name: Install & sync
+        run: |
+          npm install
+          npx cap sync android
+      - name: Build APK + AAB (release)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon
+      - name: Sign (pakai keystore milik Anda dari Secrets, jika ada)
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          mkdir -p out
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > release.jks
+          else
+            echo "Secrets keystore tidak ada -> memakai kunci debug (untuk uji coba, BUKAN untuk Play Store)"
+            keytool -genkeypair -keystore release.jks -storepass android -keypass android -alias debugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=RPFSkinEditor"
+            KS_PASS=android; KEY_ALIAS=debugkey
+          fi
+          $BT/zipalign -p -f 4 "$APK" out/aligned.apk
+          $BT/apksigner sign --ks release.jks --ks-pass pass:$KS_PASS --ks-key-alias $KEY_ALIAS --key-pass pass:$KS_PASS --out out/RPFSkinEditor.apk out/aligned.apk
+          $BT/apksigner verify out/RPFSkinEditor.apk
+          if [ -n "$KS_B64" ]; then
+            AAB=$(ls android/app/build/outputs/bundle/release/*.aab | head -1)
+            jarsigner -keystore release.jks -storepass $KS_PASS -keypass $KS_PASS "$AAB" $KEY_ALIAS
+            cp "$AAB" out/RPFSkinEditor.aab
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RPFSkinEditor-Android
+          path: out/*
