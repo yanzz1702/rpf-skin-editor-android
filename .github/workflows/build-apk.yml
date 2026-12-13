@@ -33,7 +33,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon --info | tail -n 60
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
       - name: Collect Build Outputs
         run: |
@@ -41,9 +41,12 @@ jobs:
           echo "=== Isi android/app/build ==="
           ls -la android/app/build 2>/dev/null || echo "android/app/build tidak ada"
           echo "=== Cari semua file .apk ==="
-          find . -name "*.apk" -not -path "*/.gradle/*" -print || true
-          cp $(find . -name "*.apk" -not -path "*/.gradle/*" 2>/dev/null) out/ 2>/dev/null || true
-          ls -lh out/
+          while IFS= read -r apk; do
+            [ -z "$apk" ] && continue
+            echo "Ditemukan: $apk"
+            cp "$apk" "out/$(basename "$apk")"
+          done < <(find . -name "*.apk" -not -path "*/.gradle/*" 2>/dev/null)
+          ls -lh out/ || true
 
       - uses: actions/upload-artifact@v4
         if: hashFiles('out/*.apk') != ''
