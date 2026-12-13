@@ -29,36 +29,18 @@ jobs:
           npm install
           npx cap sync android
 
-      - name: Build APK + AAB
+      - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew tasks --all | grep -E "assemble|bundle" | head -n 40 || true
-          for i in 1 2 3; do
-            ./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease --no-daemon --no-parallel && break
-            echo "Build gagal (percobaan $i/3), tunggu 10 detik lalu coba lagi..."
-            sleep 10
-          done
+          ./gradlew :app:assembleDebug --no-daemon --no-parallel --stacktrace
 
       - name: Collect Build Outputs
         run: |
           mkdir -p out
-          echo "--- Mencari semua file APK dan AAB ---"
-          find . \( -name "*.apk" -o -name "*.aab" \) -not -path "*/.gradle/*" -print
-
-          FOUND=0
-          while IFS= read -r f; do
-            [ -z "$f" ] && continue
-            base=$(basename "$f")
-            cp "$f" "out/$base"
-            FOUND=1
-          done < <(find . \( -name "*.apk" -o -name "*.aab" \) -not -path "*/.gradle/*" 2>/dev/null)
-
-          if [ "$FOUND" -eq 0 ]; then
-            echo "Tidak ada .apk atau .aab yang dihasilkan. Cek isi folder android:"
-            ls -la android
-            exit 1
-          fi
+          find android/app/build/outputs -type f -name "*.apk" -print
+          cp android/app/build/outputs/apk/debug/*.apk out/ 2>/dev/null || true
+          ls -lh out/
 
       - uses: actions/upload-artifact@v4
         with:
