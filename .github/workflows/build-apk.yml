@@ -33,8 +33,9 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
+          ./gradlew tasks --all | grep -E "assemble|bundle" | head -n 40 || true
           for i in 1 2 3; do
-            ./gradlew assembleRelease bundleRelease assembleDebug --no-daemon --no-parallel && break
+            ./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease --no-daemon --no-parallel && break
             echo "Build gagal (percobaan $i/3), tunggu 10 detik lalu coba lagi..."
             sleep 10
           done
@@ -42,8 +43,8 @@ jobs:
       - name: Collect Build Outputs
         run: |
           mkdir -p out
-          echo "--- Mencari file APK dan AAB ---"
-          find . -path "*/build/outputs/*" \( -name "*.apk" -o -name "*.aab" \) -print
+          echo "--- Mencari semua file APK dan AAB ---"
+          find . \( -name "*.apk" -o -name "*.aab" \) -not -path "*/.gradle/*" -print
 
           FOUND=0
           while IFS= read -r f; do
@@ -51,11 +52,11 @@ jobs:
             base=$(basename "$f")
             cp "$f" "out/$base"
             FOUND=1
-          done < <(find . -path "*/build/outputs/*" \( -name "*.apk" -o -name "*.aab" \) 2>/dev/null)
+          done < <(find . \( -name "*.apk" -o -name "*.aab" \) -not -path "*/.gradle/*" 2>/dev/null)
 
           if [ "$FOUND" -eq 0 ]; then
-            echo "Tidak ada file .apk atau .aab di build/outputs. Daftar semua file hasil build:"
-            find . -path "*/build/*" -type f | head -n 50
+            echo "Tidak ada .apk atau .aab yang dihasilkan. Cek isi folder android:"
+            ls -la android
             exit 1
           fi
 
